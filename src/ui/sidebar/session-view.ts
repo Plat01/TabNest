@@ -5,6 +5,7 @@ import { sendCommand } from '../common/rpc.ts';
 import { STRINGS, relativeUpdated, statusLabel } from '../common/i18n.ts';
 import { GroupRecord, SessionMeta, TabRecord, Version } from '../../core/types.ts';
 import { renderHistoryView } from './history-view.ts';
+import { renderStatsBox } from './stats-view.ts';
 
 export interface DetailsActions {
   onBack: () => void;
@@ -54,6 +55,7 @@ export async function renderSessionDetails(
   const { meta, version, draft } = await sendCommand<{ meta: SessionMeta; version: Version | null; draft: { emptySuspicious?: boolean } | null }>('get', { sessionId });
   container.textContent = '';
   const historyBox = document.createElement('div');
+  const statsBox = document.createElement('div');
 
   const heading = document.createElement('h3');
   heading.textContent = meta.name;
@@ -161,5 +163,11 @@ export async function renderSessionDetails(
     }).catch((err: unknown) => actions.onError(String(err instanceof Error ? err.message : err)));
   });
 
-  container.append(heading, status, autoRow, emptyWarning, tabsBox, btnRow, historyBox);
+  addButton(STRINGS.topSites, () => {
+    // С-Б6: рейтинг сайтов с раскрытием страниц и сбросом статистики.
+    renderStatsBox(statsBox, sessionId, { onError: actions.onError })
+      .catch((err: unknown) => actions.onError(String(err instanceof Error ? err.message : err)));
+  });
+
+  container.append(heading, status, autoRow, emptyWarning, tabsBox, btnRow, historyBox, statsBox);
 }

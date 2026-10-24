@@ -157,7 +157,9 @@ export class FirefoxAdapter implements PlatformAdapter {
   async setIdleThreshold(seconds: number): Promise<void> {
     await browser.idle.setDetectionInterval(seconds);
   }
-  onIdleStateChanged(_cb: (state: 'active' | 'idle' | 'locked') => void): void { notImplemented('firefox.onIdleStateChanged'); }
+  onIdleStateChanged(cb: (state: 'active' | 'idle' | 'locked') => void): void {
+    browser.idle.onStateChanged.addListener(cb);
+  }
 
   async download(url: string, filename: string): Promise<void> {
     await browser.downloads.download({ url, filename, conflictAction: 'uniquify' });

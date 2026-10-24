@@ -18,6 +18,7 @@ import { AutosaveEngine } from './autosave.ts';
 import { reconcileOnStartup } from './reconcile.ts';
 import { appendVersion, getVersionContent, listHistory, pruneHistory } from '../core/history.ts';
 import { buildWindowFromVersion } from './restore.ts';
+import { StatsCollector } from './stats-collector.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare const chrome: any;
@@ -46,6 +47,11 @@ void repo.getSettings().then((settings) => cleanupTrash(repo, settings.trashTtlD
 const autosave = new AutosaveEngine(adapter, repo);
 void autosave.start().catch((err: unknown) => {
   console.error('TabNest: автосохранение не запущено', err);
+});
+
+const stats = new StatsCollector(adapter, repo);
+void stats.start().catch((err: unknown) => {
+  console.error('TabNest: сбор статистики не запущен', err);
 });
 
 // Сверка при запуске браузера (FR-SAV-7): окнам дают появиться — onStartup может
@@ -166,6 +172,7 @@ const registry: CommandRegistry = {
   restore: async (payload) => {
     const sessionId = requireSessionId(payload);
     const windowId = await restoreSession(adapter, repo, sessionId);
+    stats.noteRestoreBurst(sessionId);
     broadcastIndexChanged();
     return { windowId };
   },
@@ -183,8 +190,23 @@ const registry: CommandRegistry = {
   copy: async (payload) => {
     const sessionId = requireSessionId(payload);
     const windowId = await restoreSessionCopy(adapter, repo, sessionId);
+    stats.noteRestoreBurst(sessionId);
     broadcastIndexChanged();
     return { windowId };
+  },
+
+  // FR-STAT-1..3: статистика сессии (сохранённый снимок).
+  stats: async (payload) => {
+    const sessionId = requireSessionId(payload);
+    return stats.readStats(sessionId);
+  },
+
+  // FR-STAT-9: сброс статистики с подтверждением в UI.
+  'reset-stats': async (payload) => {
+    const sessionId = requireSessionId(payload);
+    await stats.resetStats(sessionId);
+    broadcastIndexChanged();
+    return {};
   },
 
   // FR-SES-9: переименование с контролем уникальности; конфликт — предложение варианта.
@@ -307,6 +329,7 @@ const registry: CommandRegistry = {
         await adapter.closeWindow(oldWindowId).catch(() => undefined);
       }
       await bindWindow(repo, newWindowId, sessionId);
+      stats.noteRestoreBurst(sessionId);
     }
     broadcastIndexChanged();
     return { versionId: version.versionId, windowId: newWindowId };
