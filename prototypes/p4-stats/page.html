@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Тестовая страница П-4</title>
+</head>
+<body>
+  <h1>Тестовая страница прототипа П-4</h1>
+  <p>Служит для проверки: приходит ли tabs.onUpdated при смене адреса без перезагрузки (history.pushState / replaceState).</p>
+  <p>
+    <button id="push">history.pushState (/page-N)</button>
+    <button id="replace">history.replaceState (/replaced)</button>
+    <button id="hash">location.hash = /#section</button>
+  </p>
+  <p id="state">Текущий адрес: (см. строку браузера)</p>
+  <script>
+    let n = 0;
+    document.getElementById('push').addEventListener('click', () => {
+      n += 1;
+      history.pushState({ n }, '', '/page-' + n);
+      document.getElementById('state').textContent = 'pushState /page-' + n;
+    });
+    document.getElementById('replace').addEventListener('click', () => {
+      history.replaceState({}, '', '/replaced');
+      document.getElementById('state').textContent = 'replaceState /replaced';
+    });
+    document.getElementById('hash').addEventListener('click', () => {
+      location.hash = '#section-' + Date.now();
+      document.getElementById('state').textContent = 'hash изменён';
+    });
+  </script>
+</body>
+</html>
