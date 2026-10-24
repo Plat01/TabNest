@@ -25,7 +25,7 @@ export async function renderExportDialog(
   if (active.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'meta';
-    empty.textContent = 'Сессий нет.';
+    empty.textContent = STRINGS.transferEmpty;
     container.append(empty);
     return;
   }
@@ -93,9 +93,9 @@ export async function renderImportPreview(
     name.textContent = item.name;
     const meta = document.createElement('div');
     meta.className = 'meta';
-    const parts = [`${item.tabCount} вкладок`];
-    if (item.exists) parts.push('уже есть с этой сессией');
-    if (item.nameConflict) parts.push('имя занято');
+    const parts = [STRINGS.tabsCount(item.tabCount)];
+    if (item.exists) parts.push(STRINGS.importAlreadyExists);
+    if (item.nameConflict) parts.push(STRINGS.importNameTaken);
     meta.textContent = parts.join(' · ');
     left.append(name, meta);
 

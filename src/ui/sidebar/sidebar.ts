@@ -97,7 +97,7 @@ async function refreshList(): Promise<void> {
   if (active.length === 0 && inactive.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'meta';
-    empty.textContent = 'Сессий нет. Сохраните окно из всплывающего окна.';
+    empty.textContent = STRINGS.sidebarEmpty;
     listEl.append(empty);
   }
 }

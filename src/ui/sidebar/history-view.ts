@@ -15,11 +15,11 @@ export interface HistoryActions {
 // Причины сохранения версии (FR-HIS-1).
 export function triggerLabel(trigger: string): string {
   switch (trigger) {
-    case 'manual': return 'вручную';
-    case 'auto': return 'автосохранение';
-    case 'window-close': return 'закрытие окна';
-    case 'browser-exit': return 'выход из браузера';
-    case 'restore': return 'восстановление';
+    case 'manual': return STRINGS.triggerManual;
+    case 'auto': return STRINGS.triggerAuto;
+    case 'window-close': return STRINGS.triggerWindowClose;
+    case 'browser-exit': return STRINGS.triggerBrowserExit;
+    case 'restore': return STRINGS.triggerRestore;
     default: return trigger;
   }
 }
@@ -47,7 +47,7 @@ export async function renderHistoryView(
   if (entries.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'meta';
-    empty.textContent = 'Версий нет.';
+    empty.textContent = STRINGS.noVersions;
     container.append(empty);
     return;
   }
@@ -61,7 +61,7 @@ export async function renderHistoryView(
 
     const body = document.createElement('div');
     const expand = document.createElement('button');
-    expand.textContent = 'Показать вкладки';
+    expand.textContent = STRINGS.showTabs;
     expand.addEventListener('click', () => {
       void (async () => {
         const { version } = await sendCommand<{ version: Version }>('history', { sessionId, versionId: entry.versionId });
@@ -87,7 +87,7 @@ export async function renderHistoryView(
     const restoreBtn = document.createElement('button');
     restoreBtn.textContent = STRINGS.restore;
     restoreBtn.addEventListener('click', () => {
-      const rebuild = sessionOpen ? window.confirm('Пересобрать окно?') : false;
+      const rebuild = sessionOpen ? window.confirm(STRINGS.rebuildConfirm) : false;
       sendCommand('restore-version', { sessionId, versionId: entry.versionId, rebuild })
         .then(() => {
           void renderHistoryView(container, sessionId, sessionOpen, actions);

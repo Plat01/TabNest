@@ -1,7 +1,7 @@
 // Корзина (2.5, С-Б9): список удалённых сессий, «Восстановить» и «Удалить навсегда».
 
 import { sendCommand } from '../common/rpc.ts';
-import { STRINGS, relativeUpdated } from '../common/i18n.ts';
+import { STRINGS, relativeSpan } from '../common/i18n.ts';
 import { SessionSummary } from '../../core/types.ts';
 
 export interface TrashActions {
@@ -16,7 +16,7 @@ export async function renderTrashView(container: HTMLElement, actions: TrashActi
   if (trashed.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'meta';
-    empty.textContent = 'Корзина пуста.';
+    empty.textContent = STRINGS.trashEmpty;
     container.append(empty);
     return;
   }
@@ -30,7 +30,7 @@ export async function renderTrashView(container: HTMLElement, actions: TrashActi
     name.textContent = summary.name;
     const meta = document.createElement('div');
     meta.className = 'meta';
-    meta.textContent = `${STRINGS.trash} · удалена ${relativeUpdated(summary.trashedAt ?? summary.updatedAt)}`;
+    meta.textContent = `${STRINGS.trash} · ${STRINGS.deletedAgo(relativeSpan(summary.trashedAt ?? summary.updatedAt))}`;
     left.append(name, meta);
 
     const btns = document.createElement('div');
@@ -54,4 +54,19 @@ export async function renderTrashView(container: HTMLElement, actions: TrashActi
     row.append(left, btns);
     container.append(row);
   }
+
+  // FR-PRI-2: полное удаление данных расширения с подтверждением.
+  const wipeBtn = document.createElement('button');
+  wipeBtn.textContent = STRINGS.wipeAllData;
+  wipeBtn.style.marginTop = '10px';
+  wipeBtn.addEventListener('click', () => {
+    if (!window.confirm(STRINGS.wipeAllConfirm)) return;
+    sendCommand('wipe-all', {})
+      .then(() => {
+        window.alert(STRINGS.wipeAllDone);
+        void renderTrashView(container, actions);
+      })
+      .catch((err: unknown) => actions.onError(String(err instanceof Error ? err.message : err)));
+  });
+  container.append(wipeBtn);
 }

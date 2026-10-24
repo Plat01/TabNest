@@ -38,7 +38,7 @@ export async function renderStatsBox(
   if (stats.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'meta';
-    empty.textContent = 'Статистики пока нет.';
+    empty.textContent = STRINGS.statsEmpty;
     container.append(empty);
     return;
   }

@@ -377,6 +377,23 @@ const registry: CommandRegistry = {
     return result;
   },
 
+  // FR-PRI-2: удаление всех данных расширения (подтверждение в UI).
+  // Сборщики останавливаются, чтобы не записать старое состояние после очистки.
+  'wipe-all': async () => {
+    autosave.stop();
+    stats.stop();
+    const all = await repo.getAll();
+    const keys = Object.keys(all);
+    if (keys.length > 0) await repo.removeKeys(keys);
+    await repo.migrateIfNeeded();
+    autosave.resetContext();
+    stats.resetContext();
+    void autosave.start();
+    void stats.start();
+    broadcastIndexChanged();
+    return { wiped: keys.length };
+  },
+
   // Состояние привязки текущего окна (popup, панель).
   'window-info': async (payload) => {
     const { windowId } = (payload ?? {}) as { windowId?: number };

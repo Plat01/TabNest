@@ -20,7 +20,7 @@ function groupTitleOf(version: Version, groupKey: string | null): string | null 
   const parts: string[] = [];
   if (group.title) parts.push(group.title);
   if (group.color) parts.push(group.color);
-  if (group.collapsed) parts.push('свёрнута');
+  if (group.collapsed) parts.push(STRINGS.collapsedGroup);
   return parts.length > 0 ? parts.join(', ') : null;
 }
 
@@ -95,10 +95,20 @@ export async function renderSessionDetails(
   autoLabel.textContent = STRINGS.autoSave;
   autoRow.append(autoCheck, autoLabel);
 
-  // Вкладки текущей версии.
+  // Вкладки текущей версии (ленивое раскрытие больших списков — этап 6.1).
   const tabsBox = document.createElement('div');
   if (version && version.tabs.length > 0) {
-    for (const tab of version.tabs) tabsBox.append(tabLine(tab, version));
+    const limit = 100;
+    for (const tab of version.tabs.slice(0, limit)) tabsBox.append(tabLine(tab, version));
+    if (version.tabs.length > limit) {
+      const more = document.createElement('button');
+      more.textContent = STRINGS.showAllTabs(version.tabs.length);
+      more.addEventListener('click', () => {
+        tabsBox.textContent = '';
+        for (const tab of version.tabs) tabsBox.append(tabLine(tab, version));
+      });
+      tabsBox.append(more);
+    }
   } else {
     const empty = document.createElement('div');
     empty.className = 'meta';

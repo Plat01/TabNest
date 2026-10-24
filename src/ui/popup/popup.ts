@@ -55,11 +55,11 @@ async function refreshWindowStatus(): Promise<void> {
   if (info.kind === 'bound') {
     const sessions = await sendCommand<SessionSummary[]>('list');
     const own = sessions.find((s) => s.sessionId === info.sessionId);
-    windowStatusEl.textContent = own ? `Сохранено как «${own.name}»` : '';
+    windowStatusEl.textContent = own ? STRINGS.windowSavedAs(own.name) : '';
   } else if (info.kind === 'copy') {
     windowStatusEl.textContent = STRINGS.stateCopyUnsaved;
   } else {
-    windowStatusEl.textContent = 'Окно не сохранено';
+    windowStatusEl.textContent = STRINGS.windowUnsaved;
   }
 }
 
@@ -106,7 +106,7 @@ async function refresh(): Promise<void> {
   if (active.length === 0 && inactive.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'meta';
-    empty.textContent = 'Сессий пока нет. Нажмите «Сохранить».';
+    empty.textContent = STRINGS.popupEmpty;
     sessionsEl.append(empty);
   }
   await refreshWindowStatus();
@@ -138,7 +138,7 @@ saveName.addEventListener('keydown', (ev) => {
 
 openPanelBtn.addEventListener('click', () => {
   adapter.openSidebar().catch((err: unknown) => {
-    showError(`Не удалось открыть панель: ${err instanceof Error ? err.message : String(err)}`);
+    showError(`${STRINGS.openPanelError}: ${err instanceof Error ? err.message : String(err)}`);
   });
 });
 
