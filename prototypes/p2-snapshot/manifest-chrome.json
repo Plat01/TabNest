@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "TabNest P2 snapshot",
+  "description": "Прототип П-2: rolling snapshot одного окна, черновик в storage.local.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "114",
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html" },
+  "permissions": ["tabs", "storage"]
+}
