@@ -4,11 +4,42 @@
   <meta charset="utf-8">
   <title>TabNest — Сессии</title>
   <link rel="stylesheet" href="common/style.css">
+  <style>
+    #search { width: 100%; font: inherit; padding: 6px; border: 1px solid var(--tn-border); border-radius: 6px; }
+    .section-title { font-weight: 600; margin: 10px 0 2px; color: var(--tn-muted); font-size: 11px; text-transform: uppercase; }
+    .session-row { padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+    .session-row:hover { background: #eef2f7; }
+    .session-row .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+    .session-row .meta { color: var(--tn-muted); font-size: 11px; }
+    .session-row .changed { color: #b0680a; }
+    .tab-line { display: flex; gap: 6px; padding: 2px 0; font-size: 12px; }
+    .tab-url { color: var(--tn-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .badge { font-size: 10px; border: 1px solid var(--tn-border); border-radius: 4px; padding: 0 4px; color: var(--tn-muted); }
+    .btn-row { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+    #trash-view .session-row button { margin-left: 6px; }
+    #error { color: #a03030; font-size: 11px; min-height: 13px; margin-top: 6px; }
+    details.version { margin: 4px 0; }
+  </style>
 </head>
 <body>
   <header id="title"></header>
   <main>
-    <p id="stub" class="muted"></p>
+    <div id="list-view">
+      <input id="search" type="search">
+      <div id="list"></div>
+      <div class="btn-row">
+        <button id="trash-btn"></button>
+      </div>
+    </div>
+    <div id="details-view" hidden>
+      <button id="back-btn"></button>
+      <div id="details"></div>
+    </div>
+    <div id="trash-view" hidden>
+      <button id="trash-back-btn"></button>
+      <div id="trash-list"></div>
+    </div>
+    <div id="error"></div>
   </main>
   <script src="sidebar.js"></script>
 </body>

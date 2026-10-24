@@ -33,10 +33,23 @@ export const STRINGS = {
   exportAction: 'Экспорт…',
   resetStats: 'Сбросить статистику',
   autoSave: 'Автосохранение',
-  // Разделы popup
+  // Разделы popup и панели
   sectionOpen: 'Открытые',
   sectionClosed: 'Закрытые',
   namePlaceholder: 'Имя сессии',
+  searchPlaceholder: 'Поиск по имени и адресам вкладок',
+  back: 'Назад',
+  versionOf: (ts: string) => `Версия от ${ts}`,
+  pinnedTab: 'Закреплена',
+  groupTab: 'Группа',
+  noTabs: 'Вкладок нет',
+  saveSessionFirst: 'Окно не сохранено',
+  copyUnsavedHint: 'Копия — не сохранена. «Сохранить» создаст отдельную сессию.',
+  copyAction: 'Копия',
+  confirmPurge: 'Удалить сессию навсегда? Восстановить будет нельзя.',
+  confirmResetStats: 'Сбросить статистику сессии?',
+  renamePrompt: 'Новое имя сессии:',
+  nameConflictSuggestion: 'Имя занято. Предложение:',
 } as const;
 
 export type StringKey = keyof typeof STRINGS;
@@ -61,4 +74,13 @@ export function relativeUpdated(ts: number, now: number = Date.now()): string {
   if (diffHours < 24) return `обновлена ${diffHours} ч назад`;
   const diffDays = Math.round(diffHours / 24);
   return `обновлена ${diffDays} дн назад`;
+}
+
+// Подпись статуса сессии по сводке (FR-UI-3).
+export function statusLabel(summary: { state: string; tabCount: number; changed?: boolean }): string {
+  if (summary.state === 'open') {
+    return summary.changed ? STRINGS.stateChanged : openWithTabs(summary.tabCount);
+  }
+  if (summary.state === 'closed-unknown') return STRINGS.stateRestoredAfterExit;
+  return STRINGS.stateClosed;
 }
