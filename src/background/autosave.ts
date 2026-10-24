@@ -57,6 +57,13 @@ export class AutosaveEngine {
     this.started = false;
   }
 
+  // Сброс кэша контекста (после удаления всех данных).
+  resetContext(): void {
+    this.windows.clear();
+    for (const timer of this.debounceTimers.values()) clearTimeout(timer);
+    this.debounceTimers.clear();
+  }
+
   async refreshSettings(): Promise<void> {
     this.settings = await this.repo.getSettings();
   }

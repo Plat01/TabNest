@@ -56,6 +56,12 @@ export class StatsCollector {
     this.started = false;
   }
 
+  // Сброс накопленного в памяти (после удаления всех данных).
+  resetContext(): void {
+    this.engines.clear();
+    this.activeSessionId = null;
+  }
+
   // Массовое восстановление вкладок — включить окно подавления переключений (FR-STAT-7).
   noteRestoreBurst(sessionId: string | null): void {
     const now = Date.now();

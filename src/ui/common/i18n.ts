@@ -66,6 +66,33 @@ export const STRINGS = {
   importDone: (a: number, r: number, s: number) => `Добавлено: ${a}, заменено: ${r}, пропущено: ${s}`,
   importReplaceOpenWarning: 'Сессия открыта: замена закроет её окно.',
   sessionRequired: 'Выберите хотя бы одну сессию.',
+  // Состояния окна в popup
+  windowUnsaved: 'Окно не сохранено',
+  windowSavedAs: (name: string) => `Сохранено как «${name}»`,
+  openPanelError: 'Не удалось открыть панель',
+  popupEmpty: 'Сессий пока нет. Нажмите «Сохранить».',
+  sidebarEmpty: 'Сессий нет. Сохраните окно из всплывающего окна.',
+  collapsedGroup: 'свёрнута',
+  showTabs: 'Показать вкладки',
+  showAllTabs: (n: number) => `Показать все вкладки (${n})`,
+  noVersions: 'Версий нет.',
+  trashEmpty: 'Корзина пуста.',
+  deletedAgo: (s: string) => `удалена ${s}`,
+  statsEmpty: 'Статистики пока нет.',
+  transferEmpty: 'Сессий нет.',
+  importAlreadyExists: 'уже есть с этой сессией',
+  importNameTaken: 'имя занято',
+  tabsCount: (n: number) => `${n} вкладок`,
+  rebuildConfirm: 'Пересобрать окно?',
+  wipeAllData: 'Удалить все данные расширения',
+  wipeAllConfirm: 'Удалить ВСЕ данные TabNest (сессии, историю, статистику)? Действие необратимо.',
+  wipeAllDone: 'Все данные расширения удалены.',
+  // Причины версий (FR-HIS-1)
+  triggerManual: 'вручную',
+  triggerAuto: 'автосохранение',
+  triggerWindowClose: 'закрытие окна',
+  triggerBrowserExit: 'выход из браузера',
+  triggerRestore: 'восстановление',
 } as const;
 
 export type StringKey = keyof typeof STRINGS;
@@ -82,14 +109,19 @@ export function openWithTabs(n: number): string {
 
 // Относительное время «обновлена N мин назад» (FR-UI-3).
 export function relativeUpdated(ts: number, now: number = Date.now()): string {
+  return `обновлена ${relativeSpan(ts, now)}`;
+}
+
+// Относительный промежуток: «только что», «5 мин назад», «3 ч назад», «2 дн назад».
+export function relativeSpan(ts: number, now: number = Date.now()): string {
   const diffSec = Math.max(0, Math.round((now - ts) / 1000));
-  if (diffSec < 60) return 'обновлена только что';
+  if (diffSec < 60) return 'только что';
   const diffMin = Math.round(diffSec / 60);
-  if (diffMin < 60) return `обновлена ${diffMin} мин назад`;
+  if (diffMin < 60) return `${diffMin} мин назад`;
   const diffHours = Math.round(diffMin / 60);
-  if (diffHours < 24) return `обновлена ${diffHours} ч назад`;
+  if (diffHours < 24) return `${diffHours} ч назад`;
   const diffDays = Math.round(diffHours / 24);
-  return `обновлена ${diffDays} дн назад`;
+  return `${diffDays} дн назад`;
 }
 
 // Подпись статуса сессии по сводке (FR-UI-3).
