@@ -69,6 +69,11 @@ export class FirefoxAdapter implements PlatformAdapter {
 
   async download(_url: string, _filename: string): Promise<void> { return notImplemented('firefox.download'); }
 
-  async sendMessage(_message: unknown): Promise<unknown> { return notImplemented('firefox.sendMessage'); }
-  onMessage(_cb: (message: unknown) => Promise<unknown> | unknown): void { notImplemented('firefox.onMessage'); }
+  async sendMessage(message: unknown): Promise<unknown> {
+    return browser.runtime.sendMessage(message);
+  }
+
+  onMessage(cb: (message: unknown) => Promise<unknown> | unknown): void {
+    browser.runtime.onMessage.addListener((msg: unknown) => cb(msg));
+  }
 }

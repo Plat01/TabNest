@@ -70,6 +70,14 @@ export class ChromeAdapter implements PlatformAdapter {
 
   async download(_url: string, _filename: string): Promise<void> { return notImplemented('chrome.download'); }
 
-  async sendMessage(_message: unknown): Promise<unknown> { return notImplemented('chrome.sendMessage'); }
-  onMessage(_cb: (message: unknown) => Promise<unknown> | unknown): void { notImplemented('chrome.onMessage'); }
+  async sendMessage(message: unknown): Promise<unknown> {
+    return chrome.runtime.sendMessage(message);
+  }
+
+  onMessage(cb: (message: unknown) => Promise<unknown> | unknown): void {
+    chrome.runtime.onMessage.addListener((msg: unknown, _sender: unknown, sendResponse: (r: unknown) => void) => {
+      Promise.resolve(cb(msg)).then(sendResponse);
+      return true;
+    });
+  }
 }
