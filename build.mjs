@@ -38,6 +38,7 @@ async function bundle(srcPath, outName) {
     format: 'iife',
     platform: 'browser',
     target: ['chrome114', 'firefox138'],
+    loader: { '.dat': 'text' },
     logLevel: 'info',
   });
   console.log(`собрано: ${relative(root, srcPath)} -> build/${target}/${outName}`);
@@ -49,12 +50,14 @@ if (target === 'chrome' || target === 'firefox') {
   copyIfPresent(join(root, 'data', 'psl.dat'), join(outDir, 'psl.dat'));
   copyIfPresent(join(root, 'src/ui/popup/index.html'), join(outDir, 'popup.html'));
   copyIfPresent(join(root, 'src/ui/sidebar/index.html'), join(outDir, 'sidebar.html'));
+  copyIfPresent(join(root, 'src/ui/placeholder/index.html'), join(outDir, 'placeholder.html'));
   copyIfPresent(join(root, 'src/ui/common'), join(outDir, 'common'));
 
   const entries = [
     ['src/background/index.ts', 'background.js'],
     ['src/ui/popup/popup.ts', 'popup.js'],
     ['src/ui/sidebar/sidebar.ts', 'sidebar.js'],
+    ['src/ui/placeholder/placeholder.ts', 'placeholder.js'],
   ];
   let bundled = 0;
   for (const [src, out] of entries) {

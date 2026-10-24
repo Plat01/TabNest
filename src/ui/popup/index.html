@@ -4,12 +4,30 @@
   <meta charset="utf-8">
   <title>TabNest</title>
   <link rel="stylesheet" href="common/style.css">
+  <style>
+    #sessions { display: flex; flex-direction: column; gap: 2px; }
+    .section-title { font-weight: 600; margin: 8px 0 2px; color: var(--tn-muted); font-size: 11px; text-transform: uppercase; }
+    .session-row { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+    .session-row:hover { background: #eef2f7; }
+    .session-row .name { font-weight: 500; }
+    .session-row .meta { color: var(--tn-muted); font-size: 11px; }
+    #save-area { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+    #save-name { display: none; font: inherit; padding: 6px; border: 1px solid var(--tn-border); border-radius: 6px; }
+    #error { color: #a03030; font-size: 11px; min-height: 13px; margin-top: 6px; }
+  </style>
 </head>
-<body>
+<body style="width: 320px">
   <header id="title"></header>
   <main>
-    <p id="stub" class="muted"></p>
-    <button id="open-panel" class="primary"></button>
+    <div id="sessions"></div>
+    <div id="save-area">
+      <input id="save-name" type="text"></input>
+      <button id="save" class="primary"></button>
+    </div>
+    <div style="margin-top: 8px">
+      <button id="open-panel"></button>
+    </div>
+    <div id="error"></div>
   </main>
   <script src="popup.js"></script>
 </body>
