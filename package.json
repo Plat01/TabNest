@@ -1,0 +1,20 @@
+{
+  "name": "tabnest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TabNest — менеджер сессий вкладок для Chrome и Firefox",
+  "type": "module",
+  "scripts": {
+    "build:chrome": "node build.mjs chrome",
+    "build:firefox": "node build.mjs firefox",
+    "build:p1": "node build.mjs p1",
+    "build:p2": "node build.mjs p2",
+    "build:p3": "node build.mjs p3",
+    "build:p4": "node build.mjs p4",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "vitest": "^3.2.0"
+  }
+}
