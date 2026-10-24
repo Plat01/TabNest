@@ -7,10 +7,11 @@
   <style>
     #sessions { display: flex; flex-direction: column; gap: 2px; }
     .section-title { font-weight: 600; margin: 8px 0 2px; color: var(--tn-muted); font-size: 11px; text-transform: uppercase; }
-    .session-row { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+    .session-row { padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .session-row:hover { background: #eef2f7; }
     .session-row .name { font-weight: 500; }
     .session-row .meta { color: var(--tn-muted); font-size: 11px; }
+    .copy-btn { font-size: 11px; padding: 3px 6px; }
     #save-area { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
     #save-name { display: none; font: inherit; padding: 6px; border: 1px solid var(--tn-border); border-radius: 6px; }
     #error { color: #a03030; font-size: 11px; min-height: 13px; margin-top: 6px; }
@@ -20,6 +21,7 @@
   <header id="title"></header>
   <main>
     <div id="sessions"></div>
+    <div id="window-status" class="muted" style="margin-top: 6px; font-size: 11px;"></div>
     <div id="save-area">
       <input id="save-name" type="text"></input>
       <button id="save" class="primary"></button>

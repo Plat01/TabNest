@@ -4,38 +4,21 @@
 
 import { type PlatformAdapter } from '../platform/adapter.ts';
 import { StorageRepository } from '../core/storage.ts';
+import { Version } from '../core/types.ts';
 import { bindWindow, findWindowBySession, refreshIndexEntry } from './tracker.ts';
 
 function placeholderUrl(adapter: PlatformAdapter, url: string): string {
   return `${adapter.getURL('placeholder.html')}?url=${encodeURIComponent(url)}`;
 }
 
-export async function restoreSession(adapter: PlatformAdapter, repo: StorageRepository, sessionId: string): Promise<number> {
-  const meta = await repo.getSessionMeta(sessionId);
-  if (!meta) throw new Error('tabnest: сессия не найдена');
-  if (meta.trashedAt !== null) throw new Error('tabnest: сессия в корзине');
-  const version = await repo.getVersion(sessionId, meta.currentVersionId);
-  if (!version) throw new Error('tabnest: у сессии нет текущей версии');
-
-  // Уже открытая и живая сессия восстанавливается повторно только как копия (этап 2);
-  // здесь — отказ, UI для открытой сессии использует «фокус».
-  const existingWindowId = await findWindowBySession(repo, sessionId);
-  if (existingWindowId !== null) {
-    try {
-      await adapter.getWindow(existingWindowId);
-      throw new Error('session-already-open');
-    } catch (err) {
-      if (err instanceof Error && err.message === 'session-already-open') throw err;
-      // окно не живо — связь устарела, продолжаем восстановление
-    }
-  }
-
+// Собирает окно из версии: вкладки по порядку, закрепления, группы, активная вкладка.
+// Возвращает идентификатор окна; связь окна с сессией — ответственность вызывающего.
+export async function buildWindowFromVersion(adapter: PlatformAdapter, version: Version): Promise<number> {
   const win = await adapter.createWindow({ url: 'about:blank', focused: true });
   const initialTabs = await adapter.queryTabs({ windowId: win.id });
   const initialTabId = initialTabs.length === 1 ? initialTabs[0].id : null;
 
   const createdIds: (number | null)[] = [];
-  const placeholders: boolean[] = [];
   for (let i = 0; i < version.tabs.length; i++) {
     const tab = version.tabs[i];
     try {
@@ -47,7 +30,6 @@ export async function restoreSession(adapter: PlatformAdapter, repo: StorageRepo
         cookieStoreId: adapter.capabilities.containers ? tab.cookieStoreId : undefined,
       });
       createdIds.push(created.id);
-      placeholders.push(false);
     } catch {
       // Браузер запретил адрес — вкладка-заглушка с адресом и кнопкой (FR-SES-12).
       try {
@@ -58,10 +40,8 @@ export async function restoreSession(adapter: PlatformAdapter, repo: StorageRepo
           active: false,
         });
         createdIds.push(placeholder.id);
-        placeholders.push(true);
       } catch {
         createdIds.push(null);
-        placeholders.push(false);
       }
     }
   }
@@ -103,12 +83,37 @@ export async function restoreSession(adapter: PlatformAdapter, repo: StorageRepo
     await adapter.updateTab(activeId, { active: true }).catch(() => undefined);
   }
 
+  return win.id;
+}
+
+export async function restoreSession(adapter: PlatformAdapter, repo: StorageRepository, sessionId: string): Promise<number> {
+  const meta = await repo.getSessionMeta(sessionId);
+  if (!meta) throw new Error('tabnest: сессия не найдена');
+  if (meta.trashedAt !== null) throw new Error('tabnest: сессия в корзине');
+  const version = await repo.getVersion(sessionId, meta.currentVersionId);
+  if (!version) throw new Error('tabnest: у сессии нет текущей версии');
+
+  // Уже открытая и живая сессия восстанавливается повторно только как копия;
+  // здесь — отказ, UI для открытой сессии использует «фокус».
+  const existingWindowId = await findWindowBySession(repo, sessionId);
+  if (existingWindowId !== null) {
+    try {
+      await adapter.getWindow(existingWindowId);
+      throw new Error('session-already-open');
+    } catch (err) {
+      if (err instanceof Error && err.message === 'session-already-open') throw err;
+      // окно не живо — связь устарела, продолжаем восстановление
+    }
+  }
+
+  const windowId = await buildWindowFromVersion(adapter, version);
+
   const now = Date.now();
   meta.state = 'open';
   meta.updatedAt = now;
   await repo.saveSessionMeta(meta);
-  await bindWindow(repo, win.id, sessionId);
+  await bindWindow(repo, windowId, sessionId);
   await refreshIndexEntry(repo, meta, version.tabs.length);
 
-  return win.id;
+  return windowId;
 }
