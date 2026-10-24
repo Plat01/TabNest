@@ -10,6 +10,7 @@ import type { PlatformAdapter } from '../platform/adapter.ts';
 
 // Адреса, которые браузер может не открыть при восстановлении [Г, уточняется П-3].
 export function restrictedForUrl(url: string): boolean {
+  if (!url) return true;
   const scheme = url.split(':', 1)[0]?.toLowerCase() ?? '';
   return ['chrome', 'about', 'file', 'moz-extension', 'chrome-extension', 'edge', 'browser', 'view-source', 'data', 'javascript'].includes(scheme);
 }

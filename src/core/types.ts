@@ -121,7 +121,9 @@ export function keyStats(sessionId: string): string {
 
 export type CommandName =
   | 'list' | 'get' | 'save' | 'restore' | 'focus' | 'copy'
-  | 'rename' | 'trash' | 'history' | 'stats' | 'export' | 'import';
+  | 'rename' | 'trash' | 'history' | 'stats' | 'export' | 'import'
+  | 'search' | 'set-autosave' | 'window-info' | 'trash-restore' | 'trash-purge'
+  | 'suggest-name';
 
 export interface TabNestRequest {
   id: string;
@@ -146,4 +148,15 @@ export interface SessionSummary {
   autoSave: boolean;
   pendingCopyOf: string | null;
   trashedAt: number | null;
+  // Производное состояние «Есть изменения» (черновик новее последней версии).
+  changed?: boolean;
+}
+
+// Состояние привязки текущего окна (для popup/панели).
+export interface WindowBindingInfo {
+  kind: 'unbound' | 'bound' | 'copy';
+  sessionId: string | null;
+  pendingCopyOf: string | null;
+  // Предложение имени для первого сохранения копии (7.4).
+  suggestedName?: string;
 }

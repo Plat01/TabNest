@@ -73,6 +73,24 @@ export class StorageRepository {
     return this.queue.run(() => this.storage.remove(keys));
   }
 
+  // Идентификаторы всех версий сессии (перечислением ключей; идентификаторы фиксированной длины,
+  // коллизий префиксов между сессиями нет).
+  async listVersionIds(sessionId: string): Promise<string[]> {
+    const all = await this.storage.get(null);
+    const prefix = `s:${sessionId}:v:`;
+    return Object.keys(all)
+      .filter((k) => k.startsWith(prefix))
+      .map((k) => k.slice(prefix.length));
+  }
+
+  // Полное удаление сессии: метаданные, версии, черновик, статистика.
+  async purgeSession(sessionId: string): Promise<void> {
+    const all = await this.storage.get(null);
+    const exact = `s:${sessionId}`;
+    const keys = Object.keys(all).filter((k) => k === exact || k.startsWith(`${exact}:`));
+    await this.queue.run(() => this.storage.remove(keys));
+  }
+
   // ---------- Индекс сессий ----------
 
   async getSessionsIndex(): Promise<SessionSummary[]> {
