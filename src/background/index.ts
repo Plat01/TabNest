@@ -19,6 +19,10 @@ import { reconcileOnStartup } from './reconcile.ts';
 import { appendVersion, getVersionContent, listHistory, pruneHistory } from '../core/history.ts';
 import { buildWindowFromVersion } from './restore.ts';
 import { StatsCollector } from './stats-collector.ts';
+import {
+  applyImport, buildExport, importPreview, parseExport,
+  type ImportDecision, type ImportPreviewItem,
+} from '../core/transfer.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare const chrome: any;
@@ -333,6 +337,44 @@ const registry: CommandRegistry = {
     }
     broadcastIndexChanged();
     return { versionId: version.versionId, windowId: newWindowId };
+  },
+
+  // FR-XCH-1: экспорт выбранных сессий в файл JSON в папку загрузок.
+  export: async (payload) => {
+    const { sessionIds, includeHistory } = (payload ?? {}) as { sessionIds?: string[]; includeHistory?: boolean };
+    if (!Array.isArray(sessionIds) || sessionIds.length === 0) throw new Error('sessions-required');
+    const file = await buildExport(repo, adapter.name, sessionIds, { includeHistory: !!includeHistory, includeStats: true });
+    const json = JSON.stringify(file, null, 2);
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    await adapter.download(`data:application/json;charset=utf-8,${encodeURIComponent(json)}`, `tabnest-export-${stamp}.json`);
+    return { sessions: file.sessions.length };
+  },
+
+  // FR-XCH-2: предпросмотр импорта.
+  import: async (payload) => {
+    const { text } = (payload ?? {}) as { text?: string };
+    if (!text) throw new Error('file-required');
+    const file = parseExport(text);
+    const preview: ImportPreviewItem[] = await importPreview(repo, file);
+    return { file: { formatVersion: file.formatVersion, sourceBrowser: file.sourceBrowser, exportedAt: file.exportedAt }, preview };
+  },
+
+  // FR-XCH-2..3: применение решений импорта (добавить/заменить/пропустить).
+  'import-apply': async (payload) => {
+    const { text, decisions } = (payload ?? {}) as { text?: string; decisions?: ImportDecision[] };
+    if (!text || !Array.isArray(decisions)) throw new Error('file-required');
+    const file = parseExport(text);
+    const result = await applyImport(repo, file, decisions, {
+      closeOpenWindow: async (sessionId) => {
+        const windowId = await findWindowBySession(repo, sessionId);
+        if (windowId !== null) {
+          // Замена при открытой сессии: окно закрывается и перезаписывается (7.6, решение в UI).
+          await adapter.closeWindow(windowId).catch(() => undefined);
+        }
+      },
+    });
+    broadcastIndexChanged();
+    return result;
   },
 
   // Состояние привязки текущего окна (popup, панель).

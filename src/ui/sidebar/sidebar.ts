@@ -7,6 +7,7 @@ import { STRINGS, relativeUpdated, statusLabel } from '../common/i18n.ts';
 import { SessionSummary } from '../../core/types.ts';
 import { renderSessionDetails } from './session-view.ts';
 import { renderTrashView } from './trash-view.ts';
+import { renderExportDialog, renderImportPreview } from './transfer-view.ts';
 
 const adapter = getAdapter();
 
@@ -21,6 +22,12 @@ const trashView = document.getElementById('trash-view') as HTMLElement;
 const trashListEl = document.getElementById('trash-list') as HTMLElement;
 const trashBtn = document.getElementById('trash-btn') as HTMLButtonElement;
 const trashBackBtn = document.getElementById('trash-back-btn') as HTMLButtonElement;
+const exportBtn = document.getElementById('export-btn') as HTMLButtonElement;
+const importBtn = document.getElementById('import-btn') as HTMLButtonElement;
+const transferView = document.getElementById('transfer-view') as HTMLElement;
+const transferBody = document.getElementById('transfer-body') as HTMLElement;
+const transferBackBtn = document.getElementById('transfer-back-btn') as HTMLButtonElement;
+const importFileInput = document.getElementById('import-file') as HTMLInputElement;
 const errorEl = document.getElementById('error') as HTMLElement;
 
 titleEl.textContent = STRINGS.sidebarTitle;
@@ -28,15 +35,19 @@ searchInput.placeholder = STRINGS.searchPlaceholder;
 backBtn.textContent = STRINGS.back;
 trashBackBtn.textContent = STRINGS.back;
 trashBtn.textContent = STRINGS.trash;
+exportBtn.textContent = STRINGS.exportAction;
+importBtn.textContent = STRINGS.importAction;
+transferBackBtn.textContent = STRINGS.back;
 
 function showError(message: string): void {
   errorEl.textContent = message;
 }
 
-function showView(view: 'list' | 'details' | 'trash'): void {
+function showView(view: 'list' | 'details' | 'trash' | 'transfer'): void {
   listView.hidden = view !== 'list';
   detailsView.hidden = view !== 'details';
   trashView.hidden = view !== 'trash';
+  transferView.hidden = view !== 'transfer';
 }
 
 // ---------- Список сессий (2.1) ----------
@@ -120,6 +131,35 @@ trashBackBtn.addEventListener('click', () => {
 });
 
 backBtn.addEventListener('click', () => {
+  showView('list');
+  void refreshList();
+});
+
+// ---------- Экспорт и импорт файлом (5.1-5.2) ----------
+
+exportBtn.addEventListener('click', () => {
+  showView('transfer');
+  transferBody.textContent = '';
+  renderExportDialog(transferBody, { onError: showError }).catch((err: unknown) => showError(String(err)));
+});
+
+importBtn.addEventListener('click', () => {
+  importFileInput.click();
+});
+
+importFileInput.addEventListener('change', () => {
+  const file = importFileInput.files?.[0];
+  if (!file) return;
+  void file.text().then((text) => {
+    showView('transfer');
+    transferBody.textContent = '';
+    renderImportPreview(transferBody, text, { onError: showError })
+      .catch((err: unknown) => showError(String(err instanceof Error ? err.message : err)));
+  });
+  importFileInput.value = '';
+});
+
+transferBackBtn.addEventListener('click', () => {
   showView('list');
   void refreshList();
 });

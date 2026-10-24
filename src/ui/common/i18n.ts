@@ -54,6 +54,18 @@ export const STRINGS = {
   statsMinutes: (n: number) => `время: ${n} мин`,
   statsScore: (n: number) => `очков: ${n}`,
   showSitePages: 'Страницы сайта',
+  transferHint: 'TabNest переносит сессии между браузерами файлом: экспортируйте в одном, импортируйте в другом. Автоматическая синхронизация между Chrome и Firefox без дополнительных программ невозможна.',
+  exportChoose: 'Экспорт…',
+  importChoose: 'Импорт…',
+  exportWithHistory: 'Включить историю версий',
+  importActionAdd: 'Добавить',
+  importActionReplace: 'Заменить',
+  importActionSkip: 'Пропустить',
+  importApply: 'Импортировать',
+  importNothing: 'В файле нет сессий.',
+  importDone: (a: number, r: number, s: number) => `Добавлено: ${a}, заменено: ${r}, пропущено: ${s}`,
+  importReplaceOpenWarning: 'Сессия открыта: замена закроет её окно.',
+  sessionRequired: 'Выберите хотя бы одну сессию.',
 } as const;
 
 export type StringKey = keyof typeof STRINGS;

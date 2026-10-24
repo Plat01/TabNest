@@ -29,7 +29,10 @@
       <div id="list"></div>
       <div class="btn-row">
         <button id="trash-btn"></button>
+        <button id="export-btn"></button>
+        <button id="import-btn"></button>
       </div>
+      <input id="import-file" type="file" accept="application/json,.json" style="display: none">
     </div>
     <div id="details-view" hidden>
       <button id="back-btn"></button>
@@ -38,6 +41,10 @@
     <div id="trash-view" hidden>
       <button id="trash-back-btn"></button>
       <div id="trash-list"></div>
+    </div>
+    <div id="transfer-view" hidden>
+      <button id="transfer-back-btn"></button>
+      <div id="transfer-body"></div>
     </div>
     <div id="error"></div>
   </main>
