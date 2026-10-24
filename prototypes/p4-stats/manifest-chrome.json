@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "TabNest P4 stats",
+  "description": "Прототип П-4: onUpdated при pushState, фокус окна, idle с порогом 60 с.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "114",
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html" },
+  "permissions": ["tabs", "storage", "idle"]
+}
