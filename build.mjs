@@ -67,23 +67,43 @@ if (target === 'chrome' || target === 'firefox') {
   }
   console.log(`Цель ${target}: готово, точек входа собрано: ${bundled}`);
 } else {
-  // Цели прототипов: расширение целиком лежит в prototypes/<target>/
-  const protoDir = join(root, 'prototypes', target);
+  // Цели прототипов: расширение лежит в prototypes/<dir>/, собирается в build/<target>/{chrome,firefox}
+  const protoDirs = { p1: 'p1-events', p2: 'p2-snapshot', p3: 'p3-groups', p4: 'p4-stats' };
+  const protoDir = join(root, 'prototypes', protoDirs[target]);
   if (!existsSync(protoDir)) {
-    console.error(`Каталог прототипа не найден: prototypes/${target}`);
+    console.error(`Каталог прототипа не найден: prototypes/${protoDirs[target]}`);
     process.exit(1);
   }
-  cpSync(protoDir, outDir, {
-    recursive: true,
-    filter: (src) => !src.endsWith('.md') && !src.split(/[\\/]/).includes('node_modules'),
-  });
-  console.log(`скопировано: prototypes/${target} -> build/${target}`);
+  for (const browser of ['chrome', 'firefox']) {
+    const bDir = join(outDir, browser);
+    mkdirSync(bDir, { recursive: true });
+    const manifestSrc = join(protoDir, `manifest-${browser}.json`);
+    if (!existsSync(manifestSrc)) {
+      console.error(`Нет манифеста: prototypes/${target}/manifest-${browser}.json`);
+      process.exit(1);
+    }
+    cpSync(manifestSrc, join(bDir, 'manifest.json'));
+    console.log(`скопировано: prototypes/${target}/manifest-${browser}.json -> build/${target}/${browser}/manifest.json`);
 
-  // Каждый .ts в корне прототипа собирается в одноимённый .js
-  for (const name of readdirSync(protoDir)) {
-    const p = join(protoDir, name);
-    if (statSync(p).isFile() && name.endsWith('.ts')) {
-      await bundle(join('prototypes', target, name), name.replace(/\.ts$/, '.js'));
+    // Каждый .ts в корне прототипа собирается в одноимённый .js
+    for (const name of readdirSync(protoDir)) {
+      const p = join(protoDir, name);
+      if (!statSync(p).isFile()) continue;
+      if (name.endsWith('.ts')) {
+        await build({
+          entryPoints: [p],
+          outfile: join(bDir, name.replace(/\.ts$/, '.js')),
+          bundle: true,
+          format: 'iife',
+          platform: 'browser',
+          target: ['chrome114', 'firefox138'],
+          logLevel: 'warning',
+        });
+        console.log(`собрано: prototypes/${target}/${name} -> build/${target}/${browser}/${name.replace(/\.ts$/, '.js')}`);
+      } else if (name.endsWith('.html') || name.endsWith('.css') || name.endsWith('.dat')) {
+        cpSync(p, join(bDir, name));
+        console.log(`скопировано: prototypes/${target}/${name} -> build/${target}/${browser}/${name}`);
+      }
     }
   }
   console.log(`Цель ${target}: готово`);

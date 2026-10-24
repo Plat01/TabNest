@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "TabNest P1 events",
+  "description": "Прототип П-1: логгер событий вкладок и окон.",
+  "version": "0.1.0",
+  "browser_specific_settings": {
+    "gecko": { "id": "p1-events@tabnest.dev", "strict_min_version": "138.0" }
+  },
+  "background": { "scripts": ["background.js"] },
+  "permissions": ["tabs", "storage"]
+}
