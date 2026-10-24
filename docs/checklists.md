@@ -96,7 +96,8 @@
 |---|---|---|---|---|
 | 2026-10-24 | Модульные тесты ядра (vitest, все этапы) | не применимо (node) | 63/63 зелёные | messaging, storage+миграция, psl, tracker, restore, copies+trash, autosave+reconcile+history, stats, transfer |
 | 2026-10-24 | Этап 0: сборки build/chrome, build/firefox без ошибок | не применимо | [П] | npm run build:chrome, build:firefox |
-| — | Этап 0: загрузка распакованного расширения в оба браузера | Chrome, Firefox | ожидает | критерий шага 0.2/0.4/этапа 0 |
+| 2026-10-24 | Этап 0: загрузка в Chrome 156 (автоматизация CDP, тестовый профиль) | Chrome | [П] прошло | Extensions.loadUnpacked, id febogiojkfmliicpdfljhlhckjammaof; ошибок манифеста нет (developerPrivate); popup рендерится; list/save/get/search через runtime-сообщения работают; сессия «Тест Chrome» создана; sys:schema = schemaVersion 1; найдены и исправлены 2 бага (порт хранилища, деградация tabGroups) |
+| 2026-10-24 | Этап 0: загрузка в Firefox 158 (BiDi webExtension.install, snap, тестовый профиль) | Firefox | [П] установка и фон | расширение активно; фон запускался: storage.local инициализирован (sys:schema в IDB); автоматическая проверка popup/панели ограничена Firefox (навигация на moz-extension запрещена) — визуальная проверка за пользователем |
 | — | П-1…П-4: ручные прогоны прототипов | Chrome, Firefox | ожидает | протоколы в prototypes/*/RESULTS.md |
 | — | К-4 вручную (50 вкладок) | Chrome, Firefox | ожидает | требует ручной проверки |
 | 2026-10-24 | К-13 автоматическая часть: grep src/ на fetch/XHR/WebSocket/http | не применимо | [П] чисто | коммит f136dad; часовой мониторинг сети — вручную |
