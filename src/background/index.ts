@@ -8,12 +8,16 @@ import { setPslText } from '../core/psl.ts';
 import PSL_TEXT from '../../data/psl.dat';
 import { createDispatcher, type CommandRegistry } from './messaging.ts';
 import {
-  createSessionFromWindow, findWindowBySession, getWindowBinding, updateSessionFromWindow, ensureUniqueName,
+  bindWindow, createSessionFromWindow, findWindowBySession, getWindowBinding, updateSessionFromWindow, ensureUniqueName,
 } from './tracker.ts';
 import { restoreSession } from './restore.ts';
 import { copySuggestedName, restoreSessionCopy, saveCopyAsSession, windowBindingInfo } from './copies.ts';
 import { cleanupTrash, purgeSession, restoreFromTrash, trashSession } from './trash.ts';
 import { SessionSummary } from '../core/types.ts';
+import { AutosaveEngine } from './autosave.ts';
+import { reconcileOnStartup } from './reconcile.ts';
+import { appendVersion, getVersionContent, listHistory, pruneHistory } from '../core/history.ts';
+import { buildWindowFromVersion } from './restore.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare const chrome: any;
@@ -39,10 +43,33 @@ void repo.getSettings().then((settings) => cleanupTrash(repo, settings.trashTtlD
   console.error('TabNest: автоочистка корзины не выполнена', err);
 });
 
-runtimeNs().runtime.onInstalled.addListener(() => {
+const autosave = new AutosaveEngine(adapter, repo);
+void autosave.start().catch((err: unknown) => {
+  console.error('TabNest: автосохранение не запущено', err);
+});
+
+// Сверка при запуске браузера (FR-SAV-7): окнам дают появиться — onStartup может
+// сработать раньше создания окон; задержка 3 с — практический компромисс [Г, проверить].
+runtimeNs().runtime.onStartup.addListener(() => {
+  setTimeout(() => {
+    void reconcileOnStartup(adapter, repo).catch((err: unknown) => {
+      console.error('TabNest: сверка при запуске не выполнена', err);
+    });
+  }, 3000);
+});
+
+runtimeNs().runtime.onInstalled.addListener((details: { reason?: string }) => {
   void repo.migrateIfNeeded().catch((err: unknown) => {
     console.error('TabNest: миграция схемы не выполнена', err);
   });
+  // Обновление расширения: окна не пересоздаются, связи проверяются той же сверкой (7.3).
+  if (details.reason === 'update') {
+    setTimeout(() => {
+      void reconcileOnStartup(adapter, repo).catch((err: unknown) => {
+        console.error('TabNest: сверка после обновления не выполнена', err);
+      });
+    }, 3000);
+  }
 });
 
 // Рассылка UI о изменении списка сессий (панель обновляется без перезагрузки).
@@ -88,13 +115,14 @@ function requireSessionId(payload: unknown): string {
 const registry: CommandRegistry = {
   list: () => computeSummaries(),
 
-  // Детали сессии: метаданные и текущая версия (для панели).
+  // Детали сессии: метаданные, текущая версия и черновик (для панели).
   get: async (payload) => {
     const sessionId = requireSessionId(payload);
     const meta = await repo.getSessionMeta(sessionId);
     if (!meta) throw new Error('tabnest: сессия не найдена');
     const version = await repo.getVersion(sessionId, meta.currentVersionId);
-    return { meta, version };
+    const draft = await repo.getDraft(sessionId);
+    return { meta, version, draft };
   },
 
   // С-П2 / С-Б2 / С-Б4: сохранить текущее (или указанное) окно.
@@ -239,8 +267,49 @@ const registry: CommandRegistry = {
       index[pos] = { ...index[pos], autoSave };
       await repo.saveSessionsIndex(index);
     }
+    void autosave.refreshSettings();
     broadcastIndexChanged();
     return {};
+  },
+
+  // FR-HIS-2: история версий (список) и содержимое версии.
+  history: async (payload) => {
+    const { sessionId, versionId } = (payload ?? {}) as { sessionId?: string; versionId?: string };
+    if (!sessionId) throw new Error('session-required');
+    if (versionId) {
+      return { version: await getVersionContent(repo, sessionId, versionId) };
+    }
+    return { entries: await listHistory(repo, sessionId) };
+  },
+
+  // FR-HIS-3, 7.5: восстановление версии — новая версия trigger=restore; для открытой
+  // сессии с rebuild=true окно пересобирается (старое закрывается после успеха).
+  'restore-version': async (payload) => {
+    const { sessionId, versionId, rebuild } = (payload ?? {}) as { sessionId?: string; versionId?: string; rebuild?: boolean };
+    if (!sessionId || !versionId) throw new Error('session-required');
+    const meta = await repo.getSessionMeta(sessionId);
+    if (!meta) throw new Error('tabnest: сессия не найдена');
+    const old = await getVersionContent(repo, sessionId, versionId);
+    const version = await appendVersion(repo, meta, old, 'restore');
+    await pruneHistory(repo, sessionId, await repo.getSettings());
+    const versionCount = version.tabs.length;
+    const index = await repo.getSessionsIndex();
+    const pos = index.findIndex((s) => s.sessionId === sessionId);
+    if (pos >= 0) {
+      index[pos] = { ...index[pos], updatedAt: meta.updatedAt, tabCount: versionCount };
+      await repo.saveSessionsIndex(index);
+    }
+    let newWindowId: number | null = null;
+    if (rebuild && meta.state === 'open') {
+      const oldWindowId = await findWindowBySession(repo, sessionId);
+      newWindowId = await buildWindowFromVersion(adapter, version);
+      if (oldWindowId !== null && oldWindowId !== newWindowId) {
+        await adapter.closeWindow(oldWindowId).catch(() => undefined);
+      }
+      await bindWindow(repo, newWindowId, sessionId);
+    }
+    broadcastIndexChanged();
+    return { versionId: version.versionId, windowId: newWindowId };
   },
 
   // Состояние привязки текущего окна (popup, панель).

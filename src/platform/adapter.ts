@@ -64,6 +64,7 @@ export interface StoragePort {
   localRemove(keys: string[]): Promise<void>;
   sessionGet(keys: string[] | null): Promise<Record<string, unknown>>;
   sessionSet(items: Record<string, unknown>): Promise<void>;
+  sessionRemove(keys: string[]): Promise<void>;
 }
 
 export interface PlatformAdapter {
