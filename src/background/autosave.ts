@@ -199,12 +199,27 @@ export class AutosaveEngine {
   private async handleEmptyClose(meta: SessionMeta, snapshot: WindowSnapshot | null): Promise<void> {
     const current = await this.repo.getVersion(meta.sessionId, meta.currentVersionId);
     if (current && current.tabs.length > 0) {
+      if (snapshot === null) {
+        // Снапшота нет вовсе (ни в памяти, ни черновика): окно закрыли без изменений
+        // после последнего сохранения — закрываем сессию с существующей версией,
+        // данные не теряются и пометка «окно стало пустым» не нужна.
+        meta.state = 'closed';
+        await this.repo.saveSessionMeta(meta);
+        const index = await this.repo.getSessionsIndex();
+        const pos = index.findIndex((s) => s.sessionId === meta.sessionId);
+        if (pos >= 0) {
+          index[pos] = { ...index[pos], state: meta.state, updatedAt: meta.updatedAt };
+          await this.repo.saveSessionsIndex(index);
+        }
+        return;
+      }
+      // Пустой снапшот поверх непустой версии: пометка без фиксации версии (FR-SAV-6).
       await this.repo.saveDraft({
         sessionId: meta.sessionId,
         updatedAt: Date.now(),
-        tabs: snapshot?.tabs ?? [],
-        groups: snapshot?.groups ?? [],
-        activeTabIndex: snapshot?.activeTabIndex ?? -1,
+        tabs: snapshot.tabs,
+        groups: snapshot.groups,
+        activeTabIndex: snapshot.activeTabIndex,
         emptySuspicious: true,
       });
       return; // версия не фиксируется; статус покажет UI

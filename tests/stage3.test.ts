@@ -208,13 +208,17 @@ describe('AutosaveEngine (3.1, 3.2)', () => {
     expect(await repo.getWinmap()['1']).toBeUndefined();
   });
 
-  it('пустой снапшот поверх непустой версии не фиксируется (FR-SAV-6)', async () => {
+  it('пустой снапшот (черновик с нулём вкладок) поверх непустой версии не фиксируется (FR-SAV-6)', async () => {
     const repo = new StorageRepository(fakeStorage());
     await repo.saveSettings({ ...DEFAULT_SETTINGS, debounceMs: 10 });
     const meta = await sessionWith(repo, 'Пустая');
     const firstVersionId = meta.currentVersionId;
+    // черновик с пустым окном (окно реально опустело до закрытия)
+    await repo.saveDraft({
+      sessionId: meta.sessionId, updatedAt: Date.now(), tabs: [], groups: [], activeTabIndex: -1, emptySuspicious: false,
+    });
 
-    const env = fakeAdapter({ tabs: [] }); // окно закрылось пустым, снапшота в памяти нет
+    const env = fakeAdapter({ tabs: [] });
     const engine = new AutosaveEngine(env.adapter as PlatformAdapter, repo);
     await engine.start();
     env.fireWindowRemoved(1);
@@ -225,6 +229,25 @@ describe('AutosaveEngine (3.1, 3.2)', () => {
     expect(draft!.emptySuspicious).toBe(true);
     const closedMeta = await repo.getSessionMeta(meta.sessionId);
     expect(closedMeta!.currentVersionId).toBe(firstVersionId); // версия не изменилась
+  });
+
+  it('нет снапшота и черновика (окно закрыли сразу после сохранения) — сессия закрывается с прежней версией', async () => {
+    const repo = new StorageRepository(fakeStorage());
+    await repo.saveSettings({ ...DEFAULT_SETTINGS, debounceMs: 10 });
+    const meta = await sessionWith(repo, 'Без черновика');
+    const firstVersionId = meta.currentVersionId;
+
+    const env = fakeAdapter({ tabs: [] }); // ни памяти, ни черновика
+    const engine = new AutosaveEngine(env.adapter as PlatformAdapter, repo);
+    await engine.start();
+    env.fireWindowRemoved(1);
+    await sleep(20);
+
+    const closedMeta = await repo.getSessionMeta(meta.sessionId);
+    expect(closedMeta!.state).toBe('closed');
+    expect(closedMeta!.currentVersionId).toBe(firstVersionId);
+    const draft = await repo.getDraft(meta.sessionId);
+    expect(draft).toBeNull();
   });
 
   it('сессия с выключенным автосохранением не отслеживается (FR-SAV-2)', async () => {
