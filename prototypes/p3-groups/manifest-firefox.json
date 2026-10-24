@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "TabNest P3 groups",
+  "description": "Прототип П-3: сохранение и восстановление окна с группами, закреплениями и спецадресами.",
+  "version": "0.1.0",
+  "browser_specific_settings": {
+    "gecko": { "id": "p3-groups@tabnest.dev", "strict_min_version": "138.0" }
+  },
+  "action": { "default_popup": "popup.html" },
+  "permissions": ["tabs", "tabGroups", "storage"]
+}

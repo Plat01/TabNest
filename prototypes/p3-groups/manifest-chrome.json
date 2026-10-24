@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "TabNest P3 groups",
+  "description": "Прототип П-3: сохранение и восстановление окна с группами, закреплениями и спецадресами.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "114",
+  "action": { "default_popup": "popup.html" },
+  "permissions": ["tabs", "tabGroups", "storage"]
+}
