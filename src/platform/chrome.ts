@@ -132,12 +132,16 @@ export class ChromeAdapter implements PlatformAdapter {
   }
 
   async queryGroups(windowId: number): Promise<GroupInfo[]> {
+    // Разрешение tabGroups добавляется на шаге П-3; до этого — деградация без групп.
+    if (!chrome.tabGroups) return [];
     return (await chrome.tabGroups.query({ windowId })).map(toGroupInfo);
   }
   async createGroup(windowId: number, tabIds: number[]): Promise<number> {
+    if (!chrome.tabs.group) return notImplemented('chrome.createGroup: нет разрешения tabGroups');
     return chrome.tabs.group({ createProperties: { windowId, tabIds } });
   }
   async addToGroup(groupId: number, tabIds: number[]): Promise<void> {
+    if (!chrome.tabs.group) return notImplemented('chrome.addToGroup: нет разрешения tabGroups');
     await chrome.tabs.group({ groupId, tabIds });
   }
   async removeGroup(groupId: number): Promise<void> {
@@ -146,6 +150,7 @@ export class ChromeAdapter implements PlatformAdapter {
     if (ids.length > 0) await chrome.tabs.ungroup(ids);
   }
   async updateGroup(groupId: number, props: { title?: string | null; color?: string | null; collapsed?: boolean }): Promise<void> {
+    if (!chrome.tabGroups) return notImplemented('chrome.updateGroup: нет разрешения tabGroups');
     await chrome.tabGroups.update(groupId, props);
   }
 

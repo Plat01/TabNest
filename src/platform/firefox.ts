@@ -133,12 +133,16 @@ export class FirefoxAdapter implements PlatformAdapter {
   }
 
   async queryGroups(windowId: number): Promise<GroupInfo[]> {
+    // Разрешение tabGroups добавляется на шаге П-3; до этого — деградация без групп.
+    if (!browser.tabGroups) return [];
     return (await browser.tabGroups.query({ windowId })).map(toGroupInfo);
   }
   async createGroup(windowId: number, tabIds: number[]): Promise<number> {
+    if (!browser.tabs.group) return notImplemented('firefox.createGroup: нет разрешения tabGroups');
     return browser.tabs.group({ createProperties: { windowId, tabIds } });
   }
   async addToGroup(groupId: number, tabIds: number[]): Promise<void> {
+    if (!browser.tabs.group) return notImplemented('firefox.addToGroup: нет разрешения tabGroups');
     await browser.tabs.group({ groupId, tabIds });
   }
   async removeGroup(groupId: number): Promise<void> {
@@ -147,6 +151,7 @@ export class FirefoxAdapter implements PlatformAdapter {
     if (ids.length > 0) await browser.tabs.ungroup(ids);
   }
   async updateGroup(groupId: number, props: { title?: string | null; color?: string | null; collapsed?: boolean }): Promise<void> {
+    if (!browser.tabGroups) return notImplemented('firefox.updateGroup: нет разрешения tabGroups');
     await browser.tabGroups.update(groupId, props);
   }
 
