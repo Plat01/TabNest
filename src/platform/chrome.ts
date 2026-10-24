@@ -48,6 +48,9 @@ class ChromeStorage implements StoragePort {
   async sessionSet(items: Record<string, unknown>): Promise<void> {
     await chrome.storage.session.set(items);
   }
+  async sessionRemove(keys: string[]): Promise<void> {
+    await chrome.storage.session.remove(keys);
+  }
 }
 
 export class ChromeAdapter implements PlatformAdapter {

@@ -4,6 +4,7 @@
 import { sendCommand } from '../common/rpc.ts';
 import { STRINGS, relativeUpdated, statusLabel } from '../common/i18n.ts';
 import { GroupRecord, SessionMeta, TabRecord, Version } from '../../core/types.ts';
+import { renderHistoryView } from './history-view.ts';
 
 export interface DetailsActions {
   onBack: () => void;
@@ -50,8 +51,9 @@ export async function renderSessionDetails(
   sessionId: string,
   actions: DetailsActions,
 ): Promise<void> {
-  const { meta, version } = await sendCommand<{ meta: SessionMeta; version: Version | null }>('get', { sessionId });
+  const { meta, version, draft } = await sendCommand<{ meta: SessionMeta; version: Version | null; draft: { emptySuspicious?: boolean } | null }>('get', { sessionId });
   container.textContent = '';
+  const historyBox = document.createElement('div');
 
   const heading = document.createElement('h3');
   heading.textContent = meta.name;
@@ -61,6 +63,14 @@ export async function renderSessionDetails(
   status.textContent = version
     ? `${statusLabel({ state: meta.state, tabCount: version.tabs.length })} · ${relativeUpdated(meta.updatedAt)}`
     : statusLabel({ state: meta.state, tabCount: 0 });
+
+  // FR-SAV-6: пометка «Похоже, окно стало пустым» с запросом подтверждения.
+  const emptyWarning = document.createElement('div');
+  if (draft?.emptySuspicious) {
+    emptyWarning.className = 'changed';
+    emptyWarning.style.margin = '4px 0';
+    emptyWarning.textContent = STRINGS.stateEmptySuspicious;
+  }
 
   // Переключатель автосохранения (2.6, FR-SAV-2, С-Б10).
   const autoRow = document.createElement('label');
@@ -143,5 +153,13 @@ export async function renderSessionDetails(
       .catch((err: unknown) => actions.onError(String(err instanceof Error ? err.message : err)));
   });
 
-  container.append(heading, status, autoRow, tabsBox, btnRow);
+  addButton(STRINGS.versionHistory, () => {
+    // С-Б5: список версий со временем и причиной; восстановление — новая версия.
+    renderHistoryView(historyBox, sessionId, meta.state === 'open', {
+      onChanged: actions.onChanged,
+      onError: actions.onError,
+    }).catch((err: unknown) => actions.onError(String(err instanceof Error ? err.message : err)));
+  });
+
+  container.append(heading, status, autoRow, emptyWarning, tabsBox, btnRow, historyBox);
 }

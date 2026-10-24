@@ -48,6 +48,9 @@ class FirefoxStorage implements StoragePort {
   async sessionSet(items: Record<string, unknown>): Promise<void> {
     await browser.storage.session.set(items);
   }
+  async sessionRemove(keys: string[]): Promise<void> {
+    await browser.storage.session.remove(keys);
+  }
 }
 
 export class FirefoxAdapter implements PlatformAdapter {
