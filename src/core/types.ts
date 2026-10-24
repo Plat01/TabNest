@@ -123,7 +123,7 @@ export type CommandName =
   | 'list' | 'get' | 'save' | 'restore' | 'focus' | 'copy'
   | 'rename' | 'trash' | 'history' | 'stats' | 'export' | 'import'
   | 'search' | 'set-autosave' | 'window-info' | 'trash-restore' | 'trash-purge'
-  | 'suggest-name' | 'restore-version';
+  | 'suggest-name' | 'restore-version' | 'reset-stats';
 
 export interface TabNestRequest {
   id: string;

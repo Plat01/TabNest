@@ -50,6 +50,10 @@ export const STRINGS = {
   confirmResetStats: 'Сбросить статистику сессии?',
   renamePrompt: 'Новое имя сессии:',
   nameConflictSuggestion: 'Имя занято. Предложение:',
+  statsSwitches: (n: number) => `переключений: ${n}`,
+  statsMinutes: (n: number) => `время: ${n} мин`,
+  statsScore: (n: number) => `очков: ${n}`,
+  showSitePages: 'Страницы сайта',
 } as const;
 
 export type StringKey = keyof typeof STRINGS;

@@ -157,7 +157,9 @@ export class ChromeAdapter implements PlatformAdapter {
   async setIdleThreshold(seconds: number): Promise<void> {
     await chrome.idle.setDetectionInterval(seconds);
   }
-  onIdleStateChanged(_cb: (state: 'active' | 'idle' | 'locked') => void): void { notImplemented('chrome.onIdleStateChanged'); }
+  onIdleStateChanged(cb: (state: 'active' | 'idle' | 'locked') => void): void {
+    chrome.idle.onStateChanged.addListener(cb);
+  }
 
   async download(url: string, filename: string): Promise<void> {
     await chrome.downloads.download({ url, filename, conflictAction: 'uniquify' });
