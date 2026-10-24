@@ -47,6 +47,9 @@ if (target === 'chrome' || target === 'firefox') {
   copyIfPresent(join(root, 'manifests', `${target}.json`), join(outDir, 'manifest.json'), true);
   copyIfPresent(join(root, 'assets', 'icons'), join(outDir, 'icons'));
   copyIfPresent(join(root, 'data', 'psl.dat'), join(outDir, 'psl.dat'));
+  copyIfPresent(join(root, 'src/ui/popup/index.html'), join(outDir, 'popup.html'));
+  copyIfPresent(join(root, 'src/ui/sidebar/index.html'), join(outDir, 'sidebar.html'));
+  copyIfPresent(join(root, 'src/ui/common'), join(outDir, 'common'));
 
   const entries = [
     ['src/background/index.ts', 'background.js'],

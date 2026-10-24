@@ -1,0 +1,45 @@
+/* TabNest — общие стили панели и всплывающего окна. Без фреймворков. */
+
+:root {
+  --tn-bg: #ffffff;
+  --tn-fg: #1c2733;
+  --tn-muted: #5b6b7b;
+  --tn-accent: #2d5ba9;
+  --tn-border: #d8e0e8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  color: var(--tn-fg);
+  background: var(--tn-bg);
+}
+
+header {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--tn-border);
+  font-weight: 600;
+}
+
+main { padding: 8px 12px; }
+
+button {
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--tn-border);
+  border-radius: 6px;
+  background: var(--tn-bg);
+  color: var(--tn-fg);
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--tn-accent);
+  border-color: var(--tn-accent);
+  color: #fff;
+}
+
+.muted { color: var(--tn-muted); }
