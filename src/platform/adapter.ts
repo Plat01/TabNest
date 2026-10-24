@@ -83,7 +83,7 @@ export interface PlatformAdapter {
   onWindowFocusChanged(cb: (windowId: number) => void): void;
 
   // Вкладки
-  queryTabs(query: { windowId?: number }): Promise<TabInfo[]>;
+  queryTabs(query: { windowId?: number; active?: boolean; lastFocusedWindow?: boolean }): Promise<TabInfo[]>;
   createTab(props: CreateTabProps): Promise<TabInfo>;
   updateTab(tabId: number, props: { active?: boolean; pinned?: boolean; url?: string }): Promise<void>;
   moveTab(tabId: number, props: { index: number; windowId?: number }): Promise<void>;
@@ -110,6 +110,9 @@ export interface PlatformAdapter {
 
   // Загрузки (экспорт файла)
   download(url: string, filename: string): Promise<void>;
+
+  // Адрес ресурса внутри расширения (для страниц-заглушек)
+  getURL(path: string): string;
 
   // Сообщения (UI -> фон)
   sendMessage(message: unknown): Promise<unknown>;
