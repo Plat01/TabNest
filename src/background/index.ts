@@ -31,7 +31,14 @@ declare const browser: any;
 setPslText(PSL_TEXT);
 
 const adapter = getAdapter();
-const repo = new StorageRepository(adapter.storage);
+
+// Ядро работает с портом get/set/remove; адаптер даёт localGet/localSet/localRemove.
+const kvStorage = {
+  get: (keys: string[] | null) => adapter.storage.localGet(keys),
+  set: (items: Record<string, unknown>) => adapter.storage.localSet(items),
+  remove: (keys: string[]) => adapter.storage.localRemove(keys),
+};
+const repo = new StorageRepository(kvStorage);
 
 function runtimeNs(): any {
   const g = globalThis as Record<string, any>;
