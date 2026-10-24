@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "TabNest P2 snapshot",
+  "description": "Прототип П-2: rolling snapshot одного окна, черновик в storage.local.",
+  "version": "0.1.0",
+  "browser_specific_settings": {
+    "gecko": { "id": "p2-snapshot@tabnest.dev", "strict_min_version": "138.0" }
+  },
+  "background": { "scripts": ["background.js"] },
+  "action": { "default_popup": "popup.html" },
+  "permissions": ["tabs", "storage"]
+}
