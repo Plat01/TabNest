@@ -51,7 +51,7 @@ if (target === 'chrome' || target === 'firefox') {
   copyIfPresent(join(root, 'src/ui/popup/index.html'), join(outDir, 'popup.html'));
   copyIfPresent(join(root, 'src/ui/sidebar/index.html'), join(outDir, 'sidebar.html'));
   copyIfPresent(join(root, 'src/ui/placeholder/index.html'), join(outDir, 'placeholder.html'));
-  copyIfPresent(join(root, 'src/ui/common'), join(outDir, 'common'));
+  copyIfPresent(join(root, 'src/ui/common/style.css'), join(outDir, 'common/style.css'));
 
   const entries = [
     ['src/background/index.ts', 'background.js'],

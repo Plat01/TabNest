@@ -4,30 +4,21 @@
   <meta charset="utf-8">
   <title>TabNest</title>
   <link rel="stylesheet" href="common/style.css">
-  <style>
-    #sessions { display: flex; flex-direction: column; gap: 2px; }
-    .section-title { font-weight: 600; margin: 8px 0 2px; color: var(--tn-muted); font-size: 11px; text-transform: uppercase; }
-    .session-row { padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .session-row:hover { background: #eef2f7; }
-    .session-row .name { font-weight: 500; }
-    .session-row .meta { color: var(--tn-muted); font-size: 11px; }
-    .copy-btn { font-size: 11px; padding: 3px 6px; }
-    #save-area { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
-    #save-name { display: none; font: inherit; padding: 6px; border: 1px solid var(--tn-border); border-radius: 6px; }
-    #error { color: #a03030; font-size: 11px; min-height: 13px; margin-top: 6px; }
-  </style>
 </head>
-<body style="width: 320px">
-  <header id="title"></header>
+<body class="popup">
+  <header>
+    <svg viewBox="0 0 256 256" width="18" height="18" aria-hidden="true"><g transform="translate(32 26)"><path class="mark-n" d="M0 64H32Q47 64 61 78L150 164V64H168Q192 64 192 88V200H163Q148 200 134 186L42 98V200H32Q0 200 0 168Z"/><path class="mark-folder" d="M0 52V28Q0 12 16 12H76Q83 12 88 18L100 30Q104 34 112 34H192V36Q192 52 176 52Z"/></g></svg>
+    <span id="title"></span>
+  </header>
   <main>
     <div id="sessions"></div>
-    <div id="window-status" class="muted" style="margin-top: 6px; font-size: 11px;"></div>
+    <div id="window-status"></div>
     <div id="save-area">
-      <input id="save-name" type="text"></input>
-      <button id="save" class="primary"></button>
+      <input id="save-name" type="text" hidden>
+      <button id="save" class="primary block"></button>
     </div>
-    <div style="margin-top: 8px">
-      <button id="open-panel"></button>
+    <div class="btn-row">
+      <button id="open-panel" class="ghost block"></button>
     </div>
     <div id="error"></div>
   </main>

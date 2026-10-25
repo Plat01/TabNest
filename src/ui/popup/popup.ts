@@ -29,14 +29,20 @@ function showError(message: string): void {
 function row(summary: SessionSummary, onPrimary: () => void, onCopy: () => void): HTMLElement {
   const rowEl = document.createElement('div');
   rowEl.className = 'session-row';
-  const left = document.createElement('div');
+  const main = document.createElement('div');
+  main.className = 'row-main';
+  const top = document.createElement('div');
+  top.className = 'row-top';
+  const dot = document.createElement('span');
+  dot.className = summary.state === 'open' ? (summary.changed ? 'dot dot-changed' : 'dot dot-open') : 'dot dot-closed';
   const name = document.createElement('div');
   name.className = 'name';
   name.textContent = summary.name;
   const meta = document.createElement('div');
   meta.className = 'meta';
   meta.textContent = `${statusLabel(summary)} · ${relativeUpdated(summary.updatedAt)}`;
-  left.append(name, meta);
+  top.append(dot, name);
+  main.append(top, meta);
   const copyBtn = document.createElement('button');
   copyBtn.textContent = STRINGS.openCopy;
   copyBtn.className = 'copy-btn';
@@ -44,7 +50,7 @@ function row(summary: SessionSummary, onPrimary: () => void, onCopy: () => void)
     ev.stopPropagation();
     onCopy();
   });
-  rowEl.append(left, copyBtn);
+  rowEl.append(main, copyBtn);
   rowEl.addEventListener('click', onPrimary);
   return rowEl;
 }
@@ -78,6 +84,10 @@ async function refresh(): Promise<void> {
     const title = document.createElement('div');
     title.className = 'section-title';
     title.textContent = section.title;
+    const count = document.createElement('span');
+    count.className = 'count';
+    count.textContent = String(section.items.length);
+    title.append(count);
     sessionsEl.append(title);
     for (const s of section.items) {
       sessionsEl.append(row(
@@ -122,7 +132,7 @@ saveBtn.addEventListener('click', () => {
       if (message.includes('name-required') || message.includes('copy-name-required')) {
         const suggestion = message.includes('copy-name-required:') ? message.split('copy-name-required:')[1] : '';
         if (suggestion) saveName.value = suggestion;
-        saveName.style.display = 'block';
+        saveName.hidden = false;
         saveName.focus();
         saveBtn.textContent = STRINGS.saveSession;
         errorEl.textContent = '';

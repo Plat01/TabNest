@@ -40,8 +40,8 @@ export async function renderHistoryView(
   container.textContent = '';
 
   const title = document.createElement('h3');
+  title.className = 'view-title';
   title.textContent = STRINGS.versionHistory;
-  title.style.margin = '6px 0';
   container.append(title);
 
   if (entries.length === 0) {
@@ -69,16 +69,22 @@ export async function renderHistoryView(
         for (const tab of version.tabs) {
           const line = document.createElement('div');
           line.className = 'tab-line';
+          const top = document.createElement('div');
+          top.className = 'tab-top';
           if (tab.pinned) {
             const pin = document.createElement('span');
             pin.className = 'badge';
             pin.textContent = STRINGS.pinnedTab;
-            line.append(pin);
+            top.append(pin);
           }
+          const title = document.createElement('span');
+          title.className = 'tab-title';
+          title.textContent = tab.title || tab.url;
+          top.append(title);
           const url = document.createElement('span');
           url.className = 'tab-url';
           url.textContent = tab.url;
-          line.append(url);
+          line.append(top, url);
           body.append(line);
         }
         expand.hidden = true;

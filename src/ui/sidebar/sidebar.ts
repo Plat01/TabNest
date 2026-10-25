@@ -55,7 +55,12 @@ function showView(view: 'list' | 'details' | 'trash' | 'transfer'): void {
 function sessionRow(summary: SessionSummary, onClick: () => void): HTMLElement {
   const rowEl = document.createElement('div');
   rowEl.className = 'session-row';
-  const left = document.createElement('div');
+  const main = document.createElement('div');
+  main.className = 'row-main';
+  const top = document.createElement('div');
+  top.className = 'row-top';
+  const dot = document.createElement('span');
+  dot.className = summary.state === 'open' ? (summary.changed ? 'dot dot-changed' : 'dot dot-open') : 'dot dot-closed';
   const name = document.createElement('div');
   name.className = 'name';
   name.textContent = summary.name;
@@ -63,8 +68,9 @@ function sessionRow(summary: SessionSummary, onClick: () => void): HTMLElement {
   meta.className = 'meta';
   meta.textContent = `${statusLabel(summary)} · ${relativeUpdated(summary.updatedAt)}`;
   if (summary.changed) meta.classList.add('changed');
-  left.append(name, meta);
-  rowEl.append(left);
+  top.append(dot, name);
+  main.append(top, meta);
+  rowEl.append(main);
   rowEl.addEventListener('click', onClick);
   return rowEl;
 }
@@ -79,6 +85,10 @@ async function refreshList(): Promise<void> {
     const title = document.createElement('div');
     title.className = 'section-title';
     title.textContent = section.title;
+    const count = document.createElement('span');
+    count.className = 'count';
+    count.textContent = String(section.items.length);
+    title.append(count);
     listEl.append(title);
     for (const s of section.items) {
       listEl.append(sessionRow(s, () => {

@@ -1,0 +1,214 @@
+<!doctype html>
+<!-- Демо-страница дизайна TabNest: показывает панели с представительными данными
+     без запуска расширения. В сборку не входит; открывать из репозитория:
+     file://.../src/ui/sidebar/demo.html -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>TabNest — демо дизайна</title>
+  <link rel="stylesheet" href="../common/style.css">
+  <style>
+    /* Только для демо-страницы. Тёмная тема здесь дублирует токены из style.css,
+       чтобы переключаться кнопкой, а не системной темой. */
+    html.demo-dark {
+      --tn-bg: #141a25; --tn-bg-subtle: #1b2331; --tn-bg-active: #242f42;
+      --tn-border: #2a3547; --tn-rule: #1f2938; --tn-border-strong: #46536b;
+      --tn-fg: #f2f4f8; --tn-muted: #a9b3c4; --tn-faint: #8d97a8;
+      --tn-accent: #9c8ff3; --tn-accent-ink: #a89df5; --tn-accent-weak: #2b2b49;
+      --tn-changed: #d9a84e; --tn-changed-weak: #2e2718;
+      --tn-danger: #e8837c; --tn-danger-weak: #3a231f;
+      --tn-primary: #ffffff; --tn-primary-hover: #e8ebf0;
+      --tn-logo-ink: #ffffff;
+      color-scheme: dark;
+    }
+
+    body.demo { background: #eef0f4; }
+    html.demo-dark body.demo { background: #0d1119; }
+
+    .demo-bar { display: flex; justify-content: center; padding: 16px 0 4px; }
+
+    .demo-stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px 28px;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px 24px 48px;
+    }
+
+    .demo-col { display: flex; flex-direction: column; gap: 10px; }
+    .demo-label { font-size: 12px; color: #6e7987; text-align: center; }
+    html.demo-dark .demo-label { color: #8d97a8; }
+
+    .demo-panel {
+      width: var(--w, 340px);
+      background: var(--tn-bg);
+      border: 1px solid var(--tn-border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(25, 36, 50, 0.08);
+    }
+
+    .demo-panel .panel-body { padding: 10px 12px 12px; }
+
+    /* локальные аналоги правил body.popup для панели всплывающего окна */
+    .popup-body { display: flex; flex-direction: column; min-height: 430px; }
+    .popup-body #sessions { display: flex; flex-direction: column; gap: 1px; }
+    .window-status-demo { margin: 8px 2px 0; font-size: 12px; color: var(--tn-faint); }
+    .save-area-demo { margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+
+    .demo-panel .toolbar { position: static; margin: 10px -12px -12px; }
+  </style>
+</head>
+<body class="sidebar demo">
+  <div class="demo-bar">
+    <button id="theme-toggle" class="primary"></button>
+  </div>
+  <div class="demo-stage">
+
+    <div class="demo-col">
+      <div class="demo-panel" style="--w: 320px;">
+        <header>
+          <svg viewBox="0 0 256 256" width="18" height="18" aria-hidden="true"><g transform="translate(32 26)"><path class="mark-n" d="M0 64H32Q47 64 61 78L150 164V64H168Q192 64 192 88V200H163Q148 200 134 186L42 98V200H32Q0 200 0 168Z"/><path class="mark-folder" d="M0 52V28Q0 12 16 12H76Q83 12 88 18L100 30Q104 34 112 34H192V36Q192 52 176 52Z"/></g></svg>
+          <span>TabNest</span>
+        </header>
+        <div class="panel-body popup-body">
+          <div id="sessions">
+            <div class="section-title">Открытые <span class="count">2</span></div>
+            <div class="session-row">
+              <div class="row-main">
+                <div class="row-top"><span class="dot dot-open"></span><div class="name">Работа — TabNest</div></div>
+                <div class="meta">Открыта (12 вкладок) · обновлена только что</div>
+              </div>
+              <button class="copy-btn">Открыть копию…</button>
+            </div>
+            <div class="session-row">
+              <div class="row-main">
+                <div class="row-top"><span class="dot dot-changed"></span><div class="name">Исследование PSL</div></div>
+                <div class="meta changed">Есть изменения · обновлена 5 мин назад</div>
+              </div>
+              <button class="copy-btn">Открыть копию…</button>
+            </div>
+            <div class="section-title">Закрытые <span class="count">1</span></div>
+            <div class="session-row">
+              <div class="row-main">
+                <div class="row-top"><span class="dot dot-closed"></span><div class="name">Чтение на выходных</div></div>
+                <div class="meta">Закрыта · обновлена 2 дн назад</div>
+              </div>
+              <button class="copy-btn">Открыть копию…</button>
+            </div>
+          </div>
+          <div class="window-status-demo">Окно не сохранено</div>
+          <div class="save-area-demo">
+            <input type="text" placeholder="Имя сессии">
+            <button class="primary block">Сохранить</button>
+          </div>
+          <div class="btn-row" style="margin-bottom: 0;">
+            <button class="ghost block">Открыть панель TabNest</button>
+          </div>
+        </div>
+      </div>
+      <div class="demo-label">Всплывающее окно — 320 px</div>
+    </div>
+
+    <div class="demo-col">
+      <div class="demo-panel" style="--w: 360px;">
+        <header>
+          <svg viewBox="0 0 256 256" width="18" height="18" aria-hidden="true"><g transform="translate(32 26)"><path class="mark-n" d="M0 64H32Q47 64 61 78L150 164V64H168Q192 64 192 88V200H163Q148 200 134 186L42 98V200H32Q0 200 0 168Z"/><path class="mark-folder" d="M0 52V28Q0 12 16 12H76Q83 12 88 18L100 30Q104 34 112 34H192V36Q192 52 176 52Z"/></g></svg>
+          <span>TabNest — Сессии</span>
+        </header>
+        <div class="panel-body">
+          <input id="search" type="search" placeholder="Поиск по имени и адресам вкладок">
+          <div id="list">
+            <div class="section-title">Открытые <span class="count">2</span></div>
+            <div class="session-row">
+              <div class="row-main">
+                <div class="row-top"><span class="dot dot-open"></span><div class="name">Работа — TabNest</div></div>
+                <div class="meta">Открыта (12 вкладок) · обновлена только что</div>
+              </div>
+            </div>
+            <div class="session-row">
+              <div class="row-main">
+                <div class="row-top"><span class="dot dot-changed"></span><div class="name">Исследование PSL</div></div>
+                <div class="meta changed">Есть изменения · обновлена 5 мин назад</div>
+              </div>
+            </div>
+            <div class="section-title">Закрытые <span class="count">2</span></div>
+            <div class="session-row">
+              <div class="row-main">
+                <div class="row-top"><span class="dot dot-closed"></span><div class="name">Чтение на выходных</div></div>
+                <div class="meta">Закрыта · обновлена 2 дн назад</div>
+              </div>
+            </div>
+            <div class="session-row">
+              <div class="row-main">
+                <div class="row-top"><span class="dot dot-closed"></span><div class="name">Покупки — сравнение</div></div>
+                <div class="meta">Закрыта · обновлена 6 дн назад</div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row toolbar">
+            <button class="ghost">Корзина</button>
+            <button class="ghost">Экспорт…</button>
+            <button class="ghost">Импорт…</button>
+          </div>
+        </div>
+      </div>
+      <div class="demo-label">Боковая панель — список с поиском</div>
+    </div>
+
+    <div class="demo-col">
+      <div class="demo-panel" style="--w: 360px;">
+        <header>
+          <svg viewBox="0 0 256 256" width="18" height="18" aria-hidden="true"><g transform="translate(32 26)"><path class="mark-n" d="M0 64H32Q47 64 61 78L150 164V64H168Q192 64 192 88V200H163Q148 200 134 186L42 98V200H32Q0 200 0 168Z"/><path class="mark-folder" d="M0 52V28Q0 12 16 12H76Q83 12 88 18L100 30Q104 34 112 34H192V36Q192 52 176 52Z"/></g></svg>
+          <span>TabNest — Сессии</span>
+        </header>
+        <div class="panel-body">
+          <button class="ghost">Назад</button>
+          <h3 class="view-title">Работа — TabNest</h3>
+          <div class="meta">Открыта (12 вкладок) · обновлена только что</div>
+          <label class="check-row switch-row"><span>Автосохранение</span><input type="checkbox" class="switch" checked></label>
+          <div class="warning-note">Похоже, окно стало пустым</div>
+          <div class="tab-line">
+            <div class="tab-top"><span class="badge">Закреплена</span><span class="tab-title">GitHub — dima/TabNest</span></div>
+            <span class="tab-url">https://github.com/dima/TabNest</span>
+          </div>
+          <div class="tab-line">
+            <div class="tab-top"><span class="badge">Группа: Разработка, синий</span><span class="tab-title">tabs.query() — MDN Web Docs</span></div>
+            <span class="tab-url">https://developer.mozilla.org/ru/docs/Mozilla/Add-ons/WebExtensions/API/tabs/query</span>
+          </div>
+          <div class="tab-line">
+            <div class="tab-top"><span class="tab-title">Public Suffix List</span></div>
+            <span class="tab-url">https://publicsuffix.org/list/public_suffix_list.dat</span>
+          </div>
+          <div class="tab-line">
+            <div class="tab-top"><span class="tab-title">Хабр: как устроены session storage в расширениях</span></div>
+            <span class="tab-url">https://habr.com/ru/articles/812345/</span>
+          </div>
+          <div class="btn-row">
+            <button class="primary">Обновить сессию</button>
+            <button>Открыть копию…</button>
+            <button>Переименовать</button>
+            <button>Удалить</button>
+            <button>История версий</button>
+            <button>Топ сайтов</button>
+          </div>
+          <details class="version"><summary>Версия от 2026-10-24 18:40 · вручную · вкладок: 12</summary></details>
+          <details class="version"><summary>Версия от 2026-10-24 12:02 · автосохранение · вкладок: 9</summary></details>
+        </div>
+      </div>
+      <div class="demo-label">Боковая панель — детали сессии</div>
+    </div>
+
+  </div>
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById('theme-toggle');
+    btn.textContent = 'Тёмная тема';
+    btn.addEventListener('click', () => {
+      root.classList.toggle('demo-dark');
+      btn.textContent = root.classList.contains('demo-dark') ? 'Светлая тема' : 'Тёмная тема';
+    });
+  </script>
+</body>
+</html>

@@ -33,8 +33,7 @@ export async function renderExportDialog(
   const boxes: HTMLInputElement[] = [];
   for (const s of active) {
     const label = document.createElement('label');
-    label.style.display = 'flex';
-    label.style.gap = '6px';
+    label.className = 'check-row';
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.value = s.sessionId;
@@ -44,8 +43,7 @@ export async function renderExportDialog(
   }
 
   const historyLabel = document.createElement('label');
-  historyLabel.style.display = 'flex';
-  historyLabel.style.gap = '6px';
+  historyLabel.className = 'check-row';
   const historyBox = document.createElement('input');
   historyBox.type = 'checkbox';
   historyLabel.append(historyBox, document.createTextNode(STRINGS.exportWithHistory));

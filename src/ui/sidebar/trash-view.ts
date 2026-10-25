@@ -34,6 +34,7 @@ export async function renderTrashView(container: HTMLElement, actions: TrashActi
     left.append(name, meta);
 
     const btns = document.createElement('div');
+    btns.className = 'row-actions';
     const restoreBtn = document.createElement('button');
     restoreBtn.textContent = STRINGS.restore;
     restoreBtn.addEventListener('click', () => {
@@ -43,6 +44,7 @@ export async function renderTrashView(container: HTMLElement, actions: TrashActi
     });
     const purgeBtn = document.createElement('button');
     purgeBtn.textContent = STRINGS.delete;
+    purgeBtn.className = 'danger';
     purgeBtn.addEventListener('click', () => {
       if (!window.confirm(STRINGS.confirmPurge)) return;
       sendCommand('trash-purge', { sessionId: summary.sessionId })
@@ -58,7 +60,7 @@ export async function renderTrashView(container: HTMLElement, actions: TrashActi
   // FR-PRI-2: полное удаление данных расширения с подтверждением.
   const wipeBtn = document.createElement('button');
   wipeBtn.textContent = STRINGS.wipeAllData;
-  wipeBtn.style.marginTop = '10px';
+  wipeBtn.className = 'danger';
   wipeBtn.addEventListener('click', () => {
     if (!window.confirm(STRINGS.wipeAllConfirm)) return;
     sendCommand('wipe-all', {})
@@ -68,5 +70,8 @@ export async function renderTrashView(container: HTMLElement, actions: TrashActi
       })
       .catch((err: unknown) => actions.onError(String(err instanceof Error ? err.message : err)));
   });
-  container.append(wipeBtn);
+  const wipeRow = document.createElement('div');
+  wipeRow.className = 'btn-row';
+  wipeRow.append(wipeBtn);
+  container.append(wipeRow);
 }
