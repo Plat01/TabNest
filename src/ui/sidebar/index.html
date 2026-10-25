@@ -4,46 +4,33 @@
   <meta charset="utf-8">
   <title>TabNest — Сессии</title>
   <link rel="stylesheet" href="common/style.css">
-  <style>
-    #search { width: 100%; font: inherit; padding: 6px; border: 1px solid var(--tn-border); border-radius: 6px; }
-    .section-title { font-weight: 600; margin: 10px 0 2px; color: var(--tn-muted); font-size: 11px; text-transform: uppercase; }
-    .session-row { padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; align-items: center; }
-    .session-row:hover { background: #eef2f7; }
-    .session-row .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
-    .session-row .meta { color: var(--tn-muted); font-size: 11px; }
-    .session-row .changed { color: #b0680a; }
-    .tab-line { display: flex; gap: 6px; padding: 2px 0; font-size: 12px; }
-    .tab-url { color: var(--tn-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .badge { font-size: 10px; border: 1px solid var(--tn-border); border-radius: 4px; padding: 0 4px; color: var(--tn-muted); }
-    .btn-row { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
-    #trash-view .session-row button { margin-left: 6px; }
-    #error { color: #a03030; font-size: 11px; min-height: 13px; margin-top: 6px; }
-    details.version { margin: 4px 0; }
-  </style>
 </head>
-<body>
-  <header id="title"></header>
+<body class="sidebar">
+  <header>
+    <svg viewBox="0 0 256 256" width="18" height="18" aria-hidden="true"><g transform="translate(32 26)"><path class="mark-n" d="M0 64H32Q47 64 61 78L150 164V64H168Q192 64 192 88V200H163Q148 200 134 186L42 98V200H32Q0 200 0 168Z"/><path class="mark-folder" d="M0 52V28Q0 12 16 12H76Q83 12 88 18L100 30Q104 34 112 34H192V36Q192 52 176 52Z"/></g></svg>
+    <span id="title"></span>
+  </header>
   <main>
     <div id="list-view">
       <input id="search" type="search">
       <div id="list"></div>
-      <div class="btn-row">
-        <button id="trash-btn"></button>
-        <button id="export-btn"></button>
-        <button id="import-btn"></button>
+      <div class="btn-row toolbar">
+        <button id="trash-btn" class="ghost"></button>
+        <button id="export-btn" class="ghost"></button>
+        <button id="import-btn" class="ghost"></button>
       </div>
-      <input id="import-file" type="file" accept="application/json,.json" style="display: none">
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
     </div>
     <div id="details-view" hidden>
-      <button id="back-btn"></button>
+      <button id="back-btn" class="ghost"></button>
       <div id="details"></div>
     </div>
     <div id="trash-view" hidden>
-      <button id="trash-back-btn"></button>
+      <button id="trash-back-btn" class="ghost"></button>
       <div id="trash-list"></div>
     </div>
     <div id="transfer-view" hidden>
-      <button id="transfer-back-btn"></button>
+      <button id="transfer-back-btn" class="ghost"></button>
       <div id="transfer-body"></div>
     </div>
     <div id="error"></div>

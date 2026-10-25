@@ -27,23 +27,29 @@ function groupTitleOf(version: Version, groupKey: string | null): string | null 
 function tabLine(tab: TabRecord, version: Version): HTMLElement {
   const line = document.createElement('div');
   line.className = 'tab-line';
+  const top = document.createElement('div');
+  top.className = 'tab-top';
   if (tab.pinned) {
     const pin = document.createElement('span');
     pin.className = 'badge';
     pin.textContent = STRINGS.pinnedTab;
-    line.append(pin);
+    top.append(pin);
   }
   const group = groupTitleOf(version, tab.groupKey);
   if (group) {
     const badge = document.createElement('span');
     badge.className = 'badge';
     badge.textContent = `${STRINGS.groupTab}: ${group}`;
-    line.append(badge);
+    top.append(badge);
   }
+  const title = document.createElement('span');
+  title.className = 'tab-title';
+  title.textContent = tab.title || tab.url;
+  top.append(title);
   const url = document.createElement('span');
   url.className = 'tab-url';
   url.textContent = tab.url;
-  line.append(url);
+  line.append(top, url);
   return line;
 }
 
@@ -58,8 +64,8 @@ export async function renderSessionDetails(
   const statsBox = document.createElement('div');
 
   const heading = document.createElement('h3');
+  heading.className = 'view-title';
   heading.textContent = meta.name;
-  heading.style.margin = '6px 0 2px';
   const status = document.createElement('div');
   status.className = 'meta';
   status.textContent = version
@@ -69,19 +75,16 @@ export async function renderSessionDetails(
   // FR-SAV-6: пометка «Похоже, окно стало пустым» с запросом подтверждения.
   const emptyWarning = document.createElement('div');
   if (draft?.emptySuspicious) {
-    emptyWarning.className = 'changed';
-    emptyWarning.style.margin = '4px 0';
+    emptyWarning.className = 'warning-note';
     emptyWarning.textContent = STRINGS.stateEmptySuspicious;
   }
 
   // Переключатель автосохранения (2.6, FR-SAV-2, С-Б10).
   const autoRow = document.createElement('label');
-  autoRow.style.display = 'flex';
-  autoRow.style.gap = '6px';
-  autoRow.style.alignItems = 'center';
-  autoRow.style.margin = '6px 0';
+  autoRow.className = 'check-row switch-row';
   const autoCheck = document.createElement('input');
   autoCheck.type = 'checkbox';
+  autoCheck.className = 'switch';
   autoCheck.checked = meta.autoSave;
   autoCheck.addEventListener('change', () => {
     sendCommand('set-autosave', { sessionId, autoSave: autoCheck.checked })

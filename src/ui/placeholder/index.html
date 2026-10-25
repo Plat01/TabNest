@@ -5,11 +5,14 @@
   <title>TabNest — вкладка-заглушка</title>
   <link rel="stylesheet" href="common/style.css">
 </head>
-<body>
-  <header>TabNest</header>
+<body class="placeholder">
+  <header>
+    <svg viewBox="0 0 256 256" width="18" height="18" aria-hidden="true"><g transform="translate(32 26)"><path class="mark-n" d="M0 64H32Q47 64 61 78L150 164V64H168Q192 64 192 88V200H163Q148 200 134 186L42 98V200H32Q0 200 0 168Z"/><path class="mark-folder" d="M0 52V28Q0 12 16 12H76Q83 12 88 18L100 30Q104 34 112 34H192V36Q192 52 176 52Z"/></g></svg>
+    <span>TabNest</span>
+  </header>
   <main>
-    <p id="prompt" class="muted"></p>
-    <p id="addr" style="word-break: break-all; font-weight: 500;"></p>
+    <p id="prompt" class="meta"></p>
+    <p id="addr" class="addr"></p>
     <button id="open-addr" class="primary"></button>
   </main>
   <script src="placeholder.js"></script>
