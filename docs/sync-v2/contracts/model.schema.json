@@ -1,0 +1,1311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tabnest.example/v2/model.schema.json",
+  "$defs": {
+    "Tab": {
+      "type": "object",
+      "properties": {
+        "tabKey": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "^(https?://|about:blank$)"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "groupKey": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "containerLabel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "tabKey",
+        "url",
+        "title",
+        "pinned",
+        "groupKey",
+        "containerLabel"
+      ],
+      "additionalProperties": false
+    },
+    "Group": {
+      "type": "object",
+      "properties": {
+        "groupKey": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "color": {
+          "type": "string",
+          "enum": [
+            "grey",
+            "blue",
+            "red",
+            "yellow",
+            "green",
+            "pink",
+            "purple",
+            "cyan",
+            "orange"
+          ]
+        },
+        "collapsed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "groupKey",
+        "title",
+        "color",
+        "collapsed"
+      ],
+      "additionalProperties": false
+    },
+    "Snapshot": {
+      "type": "object",
+      "properties": {
+        "tabs": {
+          "type": "array",
+          "items": {
+            "$ref": "model.schema.json#/$defs/Tab"
+          },
+          "maxItems": 500
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "model.schema.json#/$defs/Group"
+          },
+          "maxItems": 100
+        },
+        "activeTabKey": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "tabs",
+        "groups",
+        "activeTabKey"
+      ],
+      "additionalProperties": false
+    },
+    "Content": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "snapshot": {
+          "$ref": "model.schema.json#/$defs/Snapshot"
+        }
+      },
+      "required": [
+        "name",
+        "snapshot"
+      ],
+      "additionalProperties": false
+    },
+    "Session": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "deleted",
+            "purged"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "currentVersionId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deletedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sessionId",
+        "name",
+        "state",
+        "revision",
+        "currentVersionId",
+        "deletedAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "purged"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "name": {
+                "type": "null"
+              },
+              "currentVersionId": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "currentVersionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "active"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "deletedAt": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "deletedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Version": {
+      "type": "object",
+      "properties": {
+        "versionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "clientSavedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "auto",
+            "window-close",
+            "browser-exit",
+            "restore",
+            "migration",
+            "conflict"
+          ]
+        },
+        "restoredFromVersionId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "snapshot": {
+          "$ref": "model.schema.json#/$defs/Snapshot"
+        }
+      },
+      "required": [
+        "versionId",
+        "sessionId",
+        "createdAt",
+        "clientSavedAt",
+        "trigger",
+        "restoredFromVersionId",
+        "snapshot"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trigger": {
+                "const": "restore"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "restoredFromVersionId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "restoredFromVersionId": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Conflict": {
+      "type": "object",
+      "properties": {
+        "conflictId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "opId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "baseRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "observedRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "open",
+            "resolved"
+          ]
+        },
+        "intendedState": {
+          "type": "string",
+          "enum": [
+            "active",
+            "deleted"
+          ]
+        },
+        "candidate": {
+          "anyOf": [
+            {
+              "$ref": "model.schema.json#/$defs/Content"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "keep_server",
+                "apply_candidate",
+                "save_copy"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "conflictId",
+        "sessionId",
+        "opId",
+        "baseRevision",
+        "observedRevision",
+        "state",
+        "intendedState",
+        "candidate",
+        "createdAt",
+        "resolution"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "intendedState": {
+                "const": "active"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "candidate": {
+                "$ref": "model.schema.json#/$defs/Content"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "candidate": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "open"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "resolution": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "resolution": {
+                "type": "string",
+                "enum": [
+                  "keep_server",
+                  "apply_candidate",
+                  "save_copy"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Change": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "baseRevision": {
+              "const": 0
+            },
+            "kind": {
+              "const": "create"
+            },
+            "versionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "clientSavedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "content": {
+              "$ref": "model.schema.json#/$defs/Content"
+            },
+            "trigger": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "migration"
+              ]
+            }
+          },
+          "required": [
+            "opId",
+            "sessionId",
+            "baseRevision",
+            "kind",
+            "versionId",
+            "clientSavedAt",
+            "content",
+            "trigger"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "baseRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "const": "commit"
+            },
+            "versionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "clientSavedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "trigger": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "auto",
+                "window-close",
+                "browser-exit",
+                "migration"
+              ]
+            },
+            "content": {
+              "$ref": "model.schema.json#/$defs/Content"
+            }
+          },
+          "required": [
+            "opId",
+            "sessionId",
+            "baseRevision",
+            "kind",
+            "versionId",
+            "clientSavedAt",
+            "trigger",
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "baseRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "const": "delete"
+            }
+          },
+          "required": [
+            "opId",
+            "sessionId",
+            "baseRevision",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "baseRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "const": "undelete"
+            }
+          },
+          "required": [
+            "opId",
+            "sessionId",
+            "baseRevision",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "baseRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "const": "restore"
+            },
+            "sourceVersionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "versionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "clientSavedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "opId",
+            "sessionId",
+            "baseRevision",
+            "kind",
+            "sourceVersionId",
+            "versionId",
+            "clientSavedAt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "baseRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "const": "resolve"
+            },
+            "conflictId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "strategy": {
+              "const": "keep_server"
+            }
+          },
+          "required": [
+            "opId",
+            "sessionId",
+            "baseRevision",
+            "kind",
+            "conflictId",
+            "strategy"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "baseRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "const": "resolve"
+            },
+            "conflictId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "strategy": {
+              "const": "apply_candidate"
+            },
+            "versionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "clientSavedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "opId",
+            "sessionId",
+            "baseRevision",
+            "kind",
+            "conflictId",
+            "strategy",
+            "versionId",
+            "clientSavedAt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "baseRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "const": "resolve"
+            },
+            "conflictId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "strategy": {
+              "const": "save_copy"
+            },
+            "copySessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "versionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "clientSavedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "opId",
+            "sessionId",
+            "baseRevision",
+            "kind",
+            "conflictId",
+            "strategy",
+            "copySessionId",
+            "versionId",
+            "clientSavedAt",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Push": {
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "const": 2
+        },
+        "instanceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "model.schema.json#/$defs/Change"
+          },
+          "maxItems": 20,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "formatVersion",
+        "instanceId",
+        "requestId",
+        "changes"
+      ],
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "invalid_request",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "cursor_expired",
+            "snapshot_expired",
+            "idempotency_mismatch",
+            "revision_mismatch",
+            "name_taken",
+            "invalid_transition",
+            "version_exists",
+            "quota_exceeded",
+            "payload_too_large",
+            "rate_limited",
+            "unsupported_format",
+            "internal_error"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "requestId",
+        "retryable"
+      ],
+      "additionalProperties": false
+    },
+    "Result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "outcome": {
+              "const": "accepted"
+            },
+            "sessionId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "currentVersionId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "opId",
+            "outcome",
+            "sessionId",
+            "revision",
+            "currentVersionId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "outcome": {
+              "const": "conflict"
+            },
+            "conflictId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "opId",
+            "outcome",
+            "conflictId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "opId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "outcome": {
+              "const": "rejected"
+            },
+            "error": {
+              "$ref": "model.schema.json#/$defs/Error"
+            }
+          },
+          "required": [
+            "opId",
+            "outcome",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PushResult": {
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "const": 2
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "model.schema.json#/$defs/Result"
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "formatVersion",
+        "requestId",
+        "results"
+      ],
+      "additionalProperties": false
+    },
+    "Event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "const": "session"
+            },
+            "session": {
+              "$ref": "model.schema.json#/$defs/Session"
+            }
+          },
+          "required": [
+            "sequence",
+            "kind",
+            "session"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "kind": {
+              "const": "conflict"
+            },
+            "conflict": {
+              "$ref": "model.schema.json#/$defs/Conflict"
+            }
+          },
+          "required": [
+            "sequence",
+            "kind",
+            "conflict"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Pull": {
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "const": 2
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "model.schema.json#/$defs/Event"
+          },
+          "maxItems": 100
+        },
+        "nextCursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "hasMore": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "formatVersion",
+        "events",
+        "nextCursor",
+        "hasMore"
+      ],
+      "additionalProperties": false
+    },
+    "SnapshotPage": {
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "const": 2
+        },
+        "snapshotId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "$ref": "model.schema.json#/$defs/Session"
+          },
+          "maxItems": 100
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "$ref": "model.schema.json#/$defs/Conflict"
+          },
+          "maxItems": 100
+        },
+        "nextPage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deltaCursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "formatVersion",
+        "snapshotId",
+        "sessions",
+        "conflicts",
+        "nextPage",
+        "deltaCursor",
+        "expiresAt"
+      ],
+      "additionalProperties": false
+    },
+    "VersionPage": {
+      "type": "object",
+      "properties": {
+        "versions": {
+          "type": "array",
+          "items": {
+            "$ref": "model.schema.json#/$defs/Version"
+          },
+          "maxItems": 100
+        },
+        "nextPage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "versions",
+        "nextPage"
+      ],
+      "additionalProperties": false
+    },
+    "ConflictPage": {
+      "type": "object",
+      "properties": {
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "$ref": "model.schema.json#/$defs/Conflict"
+          },
+          "maxItems": 100
+        },
+        "nextPage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "conflicts",
+        "nextPage"
+      ],
+      "additionalProperties": false
+    },
+    "Profile": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "userId",
+        "displayName"
+      ],
+      "additionalProperties": false
+    },
+    "InstanceInput": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "browser": {
+          "type": "string",
+          "enum": [
+            "chrome",
+            "firefox"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "instanceId",
+        "browser",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Instance": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "browser": {
+          "type": "string",
+          "enum": [
+            "chrome",
+            "firefox"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "registeredAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "instanceId",
+        "browser",
+        "label",
+        "registeredAt"
+      ],
+      "additionalProperties": false
+    },
+    "DeleteProfile": {
+      "type": "object",
+      "properties": {
+        "confirmation": {
+          "const": "delete_profile"
+        }
+      },
+      "required": [
+        "confirmation"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "formatVersion": 2,
+  "events": [
+    {
+      "sequence": 1,
+      "kind": "session",
+      "session": {
+        "sessionId": "00000000-0000-4000-8000-000000000002",
+        "name": "Проект Альфа",
+        "state": "active",
+        "revision": 1,
+        "currentVersionId": "00000000-0000-4000-8000-000000000003",
+        "deletedAt": null,
+        "updatedAt": "2026-10-27T09:00:00Z"
+      }
+    }
+  ],
+  "nextCursor": "opaque-user-bound-1",
+  "hasMore": false
+}

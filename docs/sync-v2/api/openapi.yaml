@@ -1,0 +1,1232 @@
+openapi: 3.1.1
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: TabNest Sync API
+  version: 2.0.0-design
+  description: Проектирование второго этапа. Лимиты — рекомендации P-01. Все поля
+    и ошибки описаны в общих JSON Schema; бизнес-инварианты в docs/03-api.md и docs/06-protocol.md.
+  license:
+    name: Все права сохранены
+    identifier: LicenseRef-Proprietary
+servers:
+- url: https://sync.tabnest.example/v2
+  description: Проектный адрес; сервис не развёрнут
+security:
+- bearerAuth: []
+tags:
+- name: sync
+  description: Снимок, поток и операции
+- name: account
+  description: Профиль и регистрация
+- name: read
+  description: Чтение сессий, истории и конфликтов
+paths:
+  /me:
+    get:
+      operationId: getProfile
+      summary: Профиль текущего пользователя
+      description: Профиль текущего пользователя
+      tags:
+      - account
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Profile
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+    delete:
+      operationId: deleteProfile
+      summary: Удалить профиль и облачные данные
+      description: Необратимое удаление после свежей аутентификации (auth_time не
+        старше 5 минут); блокировка аккаунта и удаление данных в транзакции. См. §7.
+      tags:
+      - account
+      responses:
+        '204':
+          description: Удалено без тела
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../contracts/model.schema.json#/$defs/DeleteProfile
+  /instances:
+    post:
+      operationId: registerInstance
+      summary: Зарегистрировать экземпляр расширения
+      description: Идемпотентный upsert instanceId в пределах пользователя. Повтор
+        обновляет label. Чужой instanceId возвращает 404.
+      tags:
+      - account
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Instance
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../contracts/model.schema.json#/$defs/InstanceInput
+  /instances/{instanceId}:
+    delete:
+      operationId: revokeInstance
+      summary: Отозвать экземпляр
+      description: Отзыв прекращает push/pull с X-Instance-Id; повтор для своего отозванного
+        экземпляра успешен.
+      tags:
+      - read
+      responses:
+        '204':
+          description: Удалено без тела
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      parameters:
+      - name: instanceId
+        in: path
+        required: true
+        description: instanceId
+        schema: &id001
+          type: string
+          format: uuid
+      - name: X-Instance-Id
+        in: header
+        required: true
+        description: Зарегистрированный, не отозванный экземпляр текущего пользователя
+        schema: *id001
+  /sync/snapshot:
+    get:
+      operationId: getSnapshot
+      summary: Получить согласованный полный снимок
+      description: Без page фиксирует MVCC-снимок с high-water deltaCursor, материализует
+        Session и открытые Conflict. Последующие page читают тот же снимок. Все страницы
+        завершить до expiresAt, затем читать deltaCursor.
+      tags:
+      - sync
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/SnapshotPage
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      parameters:
+      - &id005
+        name: page
+        in: query
+        required: false
+        description: Непрозрачный курсор страницы, привязан к пользователю и ресурсу
+        schema: &id002
+          type: string
+          minLength: 1
+          maxLength: 2048
+      - &id003
+        name: limit
+        in: query
+        required: false
+        description: Максимум элементов; байтовый лимит может сократить страницу
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 100
+      - name: X-Instance-Id
+        in: header
+        required: true
+        description: Зарегистрированный, не отозванный экземпляр текущего пользователя
+        schema: *id001
+  /sync/changes:
+    get:
+      operationId: pullChanges
+      summary: Получить изменения после курсора
+      description: Строго по sequence. Курсор подписан и привязан к пользователю,
+        истечение даёт 410 cursor_expired. Пустая страница тоже возвращает nextCursor.
+      tags:
+      - sync
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Pull
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+              example:
+                code: cursor_expired
+                message: Требуется полная синхронизация
+                requestId: 00000000-0000-4000-8000-000000000008
+                retryable: false
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      parameters:
+      - name: cursor
+        in: query
+        required: true
+        description: cursor
+        schema: *id002
+      - *id003
+      - name: X-Instance-Id
+        in: header
+        required: true
+        description: Зарегистрированный, не отозванный экземпляр текущего пользователя
+        schema: *id001
+  /sync/push:
+    post:
+      operationId: pushChanges
+      summary: Отправить локальные операции
+      description: Операции применяются по порядку массива, каждая в отдельной транзакции.
+        Частичный успех — 200 и outcome на каждую операцию; нарушения envelope — HTTP
+        error без применения. Повтор opId проверяется до CAS.
+      tags:
+      - sync
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/PushResult
+              example:
+                formatVersion: 2
+                requestId: 00000000-0000-4000-8000-000000000008
+                results:
+                - opId: 00000000-0000-4000-8000-000000000001
+                  outcome: accepted
+                  sessionId: 00000000-0000-4000-8000-000000000002
+                  revision: 1
+                  currentVersionId: 00000000-0000-4000-8000-000000000003
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../contracts/model.schema.json#/$defs/Push
+            example:
+              formatVersion: 2
+              instanceId: 00000000-0000-4000-8000-000000000004
+              requestId: 00000000-0000-4000-8000-000000000008
+              changes:
+              - opId: 00000000-0000-4000-8000-000000000001
+                sessionId: 00000000-0000-4000-8000-000000000002
+                baseRevision: 0
+                kind: create
+                versionId: 00000000-0000-4000-8000-000000000003
+                clientSavedAt: '2026-10-27T09:00:00Z'
+                content:
+                  name: Проект Альфа
+                  snapshot:
+                    tabs:
+                    - tabKey: 00000000-0000-4000-8000-000000000010
+                      url: https://example.org/project
+                      title: Проект
+                      pinned: false
+                      groupKey: 00000000-0000-4000-8000-000000000011
+                      containerLabel: null
+                    groups:
+                    - groupKey: 00000000-0000-4000-8000-000000000011
+                      title: Работа
+                      color: blue
+                      collapsed: false
+                    activeTabKey: 00000000-0000-4000-8000-000000000010
+                trigger: migration
+      parameters:
+      - name: X-Instance-Id
+        in: header
+        required: true
+        description: Зарегистрированный, не отозванный экземпляр текущего пользователя
+        schema: *id001
+  /sessions/{sessionId}:
+    get:
+      operationId: getSession
+      summary: Получить сессию или tombstone
+      description: Получить сессию или tombstone
+      tags:
+      - read
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Session
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      parameters:
+      - &id004
+        name: sessionId
+        in: path
+        required: true
+        description: Долговечный ID сессии
+        schema: *id001
+      - name: X-Instance-Id
+        in: header
+        required: true
+        description: Зарегистрированный, не отозванный экземпляр текущего пользователя
+        schema: *id001
+  /sessions/{sessionId}/versions:
+    get:
+      operationId: listVersions
+      summary: История сессии
+      description: Неизменяемые версии по createdAt,versionId с фиксированным верхним
+        пределом первой страницы. Новые версии видны при новом чтении списка. Purged
+        даёт 404.
+      tags:
+      - read
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/VersionPage
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      parameters:
+      - *id004
+      - *id005
+      - *id003
+      - name: X-Instance-Id
+        in: header
+        required: true
+        description: Зарегистрированный, не отозванный экземпляр текущего пользователя
+        schema: *id001
+  /sessions/{sessionId}/versions/{versionId}:
+    get:
+      operationId: getVersion
+      summary: Получить неизменяемую версию
+      description: Получить неизменяемую версию
+      tags:
+      - read
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Version
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      parameters:
+      - *id004
+      - name: versionId
+        in: path
+        required: true
+        description: ID неизменяемой версии
+        schema: *id001
+      - name: X-Instance-Id
+        in: header
+        required: true
+        description: Зарегистрированный, не отозванный экземпляр текущего пользователя
+        schema: *id001
+  /conflicts:
+    get:
+      operationId: listConflicts
+      summary: Получить открытые конфликты
+      description: По createdAt,conflictId; закрывшиеся могут отсутствовать на следующих
+        страницах. Поток changes обеспечивает окончательную сходимость.
+      tags:
+      - read
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/ConflictPage
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      parameters:
+      - *id005
+      - *id003
+      - name: X-Instance-Id
+        in: header
+        required: true
+        description: Зарегистрированный, не отозванный экземпляр текущего пользователя
+        schema: *id001
+  /conflicts/{conflictId}:
+    get:
+      operationId: getConflict
+      summary: Получить конфликт
+      description: Получить конфликт
+      tags:
+      - read
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Conflict
+        '400':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '401':
+          description: Требуется вход
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '403':
+          description: Недостаточно scope или экземпляр отозван
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '404':
+          description: Объект не найден у пользователя
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '409':
+          description: Недопустимое изменение
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '410':
+          description: Курсор или снимок истёк
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '413':
+          description: Лимит размера или квоты
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '429':
+          description: Лимит частоты; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+        '500':
+          description: Внутренняя ошибка
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+        '503':
+          description: Сервис временно недоступен; Retry-After
+          content:
+            application/json:
+              schema:
+                $ref: ../contracts/model.schema.json#/$defs/Error
+          headers:
+            Retry-After:
+              description: Секунды до повтора
+              schema:
+                type: integer
+                minimum: 1
+      parameters:
+      - name: conflictId
+        in: path
+        required: true
+        description: conflictId
+        schema: *id001
+      - name: X-Instance-Id
+        in: header
+        required: true
+        description: Зарегистрированный, не отозванный экземпляр текущего пользователя
+        schema: *id001
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token IdP с aud=tabnest-sync, scope sync. ID token не принимается.

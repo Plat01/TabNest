@@ -1,0 +1,6 @@
+{
+  "code": "cursor_expired",
+  "message": "Требуется полная синхронизация",
+  "requestId": "00000000-0000-4000-8000-000000000008",
+  "retryable": false
+}

@@ -1,0 +1,21 @@
+{
+  "tabs": [
+    {
+      "tabKey": "00000000-0000-4000-8000-000000000010",
+      "url": "https://example.org/project",
+      "title": "Проект",
+      "pinned": false,
+      "groupKey": "00000000-0000-4000-8000-000000000011",
+      "containerLabel": null
+    }
+  ],
+  "groups": [
+    {
+      "groupKey": "00000000-0000-4000-8000-000000000011",
+      "title": "Работа",
+      "color": "blue",
+      "collapsed": false
+    }
+  ],
+  "activeTabKey": "00000000-0000-4000-8000-000000000010"
+}

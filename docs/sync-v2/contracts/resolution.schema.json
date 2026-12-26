@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tabnest.example/v2/resolution.schema.json",
+  "$ref": "model.schema.json#/$defs/Change",
+  "allOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "resolve"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    }
+  ]
+}

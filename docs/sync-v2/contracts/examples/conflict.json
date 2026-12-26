@@ -1,0 +1,35 @@
+{
+  "conflictId": "00000000-0000-4000-8000-000000000005",
+  "sessionId": "00000000-0000-4000-8000-000000000002",
+  "opId": "00000000-0000-4000-8000-000000000006",
+  "baseRevision": 1,
+  "observedRevision": 2,
+  "state": "open",
+  "intendedState": "active",
+  "candidate": {
+    "name": "Проект Альфа",
+    "snapshot": {
+      "tabs": [
+        {
+          "tabKey": "00000000-0000-4000-8000-000000000010",
+          "url": "https://example.org/project",
+          "title": "Проект",
+          "pinned": false,
+          "groupKey": "00000000-0000-4000-8000-000000000011",
+          "containerLabel": null
+        }
+      ],
+      "groups": [
+        {
+          "groupKey": "00000000-0000-4000-8000-000000000011",
+          "title": "Работа",
+          "color": "blue",
+          "collapsed": false
+        }
+      ],
+      "activeTabKey": "00000000-0000-4000-8000-000000000010"
+    }
+  },
+  "createdAt": "2026-10-27T09:00:00Z",
+  "resolution": null
+}

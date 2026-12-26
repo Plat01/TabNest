@@ -1,0 +1,40 @@
+{
+  "formatVersion": 2,
+  "instanceId": "00000000-0000-4000-8000-000000000004",
+  "requestId": "00000000-0000-4000-8000-000000000008",
+  "changes": [
+    {
+      "opId": "00000000-0000-4000-8000-000000000001",
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "baseRevision": 0,
+      "kind": "create",
+      "versionId": "00000000-0000-4000-8000-000000000003",
+      "clientSavedAt": "2026-10-27T09:00:00Z",
+      "content": {
+        "name": "Проект Альфа",
+        "snapshot": {
+          "tabs": [
+            {
+              "tabKey": "00000000-0000-4000-8000-000000000010",
+              "url": "https://example.org/project",
+              "title": "Проект",
+              "pinned": false,
+              "groupKey": "00000000-0000-4000-8000-000000000011",
+              "containerLabel": null
+            }
+          ],
+          "groups": [
+            {
+              "groupKey": "00000000-0000-4000-8000-000000000011",
+              "title": "Работа",
+              "color": "blue",
+              "collapsed": false
+            }
+          ],
+          "activeTabKey": "00000000-0000-4000-8000-000000000010"
+        }
+      },
+      "trigger": "migration"
+    }
+  ]
+}
